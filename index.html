@@ -185,6 +185,10 @@
             <label for="authPassword" class="block text-xs font-bold mb-1.5" style="color: var(--text-secondary);">Password</label>
             <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters" class="theme-input border w-full min-h-[46px] rounded-xl px-3 text-sm font-semibold" />
           </div>
+          <p id="authSignupHint" class="is-hidden text-[11px] leading-relaxed rounded-xl border px-3 py-2" style="background: var(--bg-input); border-color: var(--border-main); color: var(--text-secondary);">
+            After you create the account, check your email and tap Confirm. Then come back to this page and sign in. If that link opens a 404 page, your account is still confirmed.
+          </p>
+          <p id="authNotice" class="is-hidden text-[11px] leading-relaxed rounded-xl border px-3 py-2" style="background: var(--accent-soft); border-color: var(--accent-border); color: var(--text-secondary);"></p>
           <p id="authError" class="is-hidden text-[11px] font-semibold leading-relaxed text-rose-500"></p>
           <button id="authSubmitBtn" type="submit" class="w-full min-h-[48px] rounded-2xl font-extrabold text-sm theme-btn-accent disabled:opacity-60">Sign in</button>
         </form>
@@ -193,6 +197,59 @@
           New here? Create an account
         </button>
       </div>
+    </div>
+  </div>
+
+  <div id="setupGate" class="is-hidden fixed inset-0 z-[65] overflow-y-auto" style="background: var(--bg-outer);">
+    <div class="mx-auto min-h-full w-full max-w-[480px] px-4 py-6 pb-16">
+      <section id="setupWelcome" class="theme-card border rounded-3xl p-5 space-y-4 shadow-2xl mt-6">
+        <div class="w-11 h-11 rounded-2xl flex items-center justify-center theme-btn-accent">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight">Build your training days</h1>
+          <p class="text-xs leading-relaxed mt-2" style="color: var(--text-secondary);">
+            Start with a blank plan. Name a day, pick exercises, and choose the sets and reps. Save as many days as you want. They show across the top, and logging stays on the same screen you already have.
+          </p>
+        </div>
+        <button type="button" onclick="setupStartBlank()" class="w-full min-h-[48px] rounded-2xl font-extrabold text-sm theme-btn-accent">Create your first day</button>
+        <button type="button" onclick="setupUseStarter()" class="w-full min-h-[44px] rounded-2xl border text-xs font-bold" style="background: var(--bg-input); border-color: var(--border-main); color: var(--text-secondary);">Use a ready-made Push, Pull, and Legs plan</button>
+      </section>
+
+      <section id="setupBuilder" class="is-hidden space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="setupShowWelcome()" class="text-xs font-bold" style="color: var(--accent);">Back</button>
+          <h1 class="text-base font-extrabold">Your days</h1>
+          <button id="setupDoneBtn" type="button" onclick="setupFinish()" class="is-hidden text-xs font-extrabold theme-btn-accent rounded-xl px-3 min-h-[36px]">Done</button>
+        </div>
+        <div id="setupSavedDays" class="flex gap-2 overflow-x-auto no-scrollbar"></div>
+        <div class="theme-card border rounded-2xl p-4 space-y-3">
+          <label for="setupDayName" class="block text-xs font-bold" style="color: var(--text-secondary);">Name this day</label>
+          <input id="setupDayName" type="text" maxlength="28" placeholder="e.g. Push Day" class="theme-input border w-full min-h-[46px] rounded-xl px-3 text-sm font-semibold" oninput="setupOnNameInput(this.value)" />
+          <div id="setupNameChips" class="flex gap-2 overflow-x-auto no-scrollbar"></div>
+        </div>
+        <div class="theme-card border rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold">Exercises on this day</h2>
+            <span id="setupExerciseCount" class="text-[10px] font-bold" style="color: var(--text-muted);">0</span>
+          </div>
+          <div id="setupSelectedList" class="space-y-2"></div>
+          <div class="grid grid-cols-[1fr_64px_84px_auto] gap-2 items-end">
+            <input id="setupCustomName" type="text" maxlength="48" placeholder="Your own exercise" class="theme-input border min-h-[42px] rounded-xl px-3 text-xs font-semibold" />
+            <input id="setupCustomSets" type="number" min="1" max="10" value="3" aria-label="Sets" class="theme-input border min-h-[42px] rounded-xl px-2 text-xs font-bold text-center" />
+            <input id="setupCustomReps" type="text" maxlength="12" value="8-12" aria-label="Reps" class="theme-input border min-h-[42px] rounded-xl px-2 text-xs font-bold text-center" />
+            <button type="button" onclick="setupAddCustom()" class="min-h-[42px] px-3 rounded-xl text-xs font-extrabold theme-btn-accent">Add</button>
+          </div>
+        </div>
+        <div class="theme-card border rounded-2xl p-4 space-y-3">
+          <label for="setupSearch" class="block text-xs font-bold" style="color: var(--text-secondary);">Or pick from the list</label>
+          <input id="setupSearch" type="search" placeholder="Search chest, squat, curl..." class="theme-input border w-full min-h-[44px] rounded-xl px-3 text-xs font-semibold" oninput="setupSetFilter(this.value)" />
+          <div id="setupLibrary" class="space-y-3 max-h-[340px] overflow-y-auto pr-1"></div>
+        </div>
+        <button type="button" onclick="setupSaveDay()" class="w-full min-h-[48px] rounded-2xl font-extrabold text-sm theme-btn-accent">Save this day</button>
+      </section>
     </div>
   </div>
 
@@ -913,6 +970,45 @@
 
     const EFFORT_CHIPS = ['Easy', 'Moderate', 'Hard', 'Max'];
 
+    const DAY_NAME_SUGGESTIONS = ['Push Day', 'Pull Day', 'Leg Day', 'Upper Body', 'Lower Body', 'Full Body', 'Arms', 'Shoulders'];
+
+    const EXERCISE_LIBRARY = [
+      { group: 'Chest', name: 'Barbell Bench Press', category: 'Primary', sets: 3, reps: '6-10', muscles: 'Chest, Front Delts, Triceps', cues: 'Plant your feet, pull the shoulder blades down, and lower the bar to the mid-chest.' },
+      { group: 'Chest', name: 'Incline Dumbbell Press', category: 'Primary', sets: 3, reps: '8-12', muscles: 'Upper Chest, Front Delts, Triceps', cues: 'Set the bench around 30 degrees and lower the dumbbells with control.' },
+      { group: 'Chest', name: 'Dumbbell Bench Press', category: 'Primary', sets: 3, reps: '8-12', muscles: 'Chest, Triceps', cues: 'Keep the wrists stacked over the elbows and pause just above the chest.' },
+      { group: 'Chest', name: 'Cable Fly', category: 'Accessory', sets: 3, reps: '10-15', muscles: 'Chest', cues: 'Soft elbows, sweep the hands together, and squeeze at the midline.' },
+      { group: 'Chest', name: 'Push-Up', category: 'Accessory', sets: 3, reps: '8-15', muscles: 'Chest, Triceps, Core', cues: 'Body in one line. Lower until the chest nearly touches the floor.' },
+      { group: 'Chest', name: 'Dip', category: 'Accessory', sets: 3, reps: '6-12', muscles: 'Chest, Triceps', cues: 'Lean slightly forward for chest, stay upright for triceps.' },
+      { group: 'Back', name: 'Pull-Up', category: 'Primary', sets: 3, reps: '5-10', muscles: 'Lats, Upper Back, Biceps', cues: 'Start from a full hang and pull the elbows toward the ribs.' },
+      { group: 'Back', name: 'Lat Pulldown', category: 'Primary', sets: 3, reps: '8-12', muscles: 'Lats, Biceps', cues: 'Chest tall. Pull the bar to the upper chest without leaning back hard.' },
+      { group: 'Back', name: 'Seated Cable Row', category: 'Primary', sets: 3, reps: '8-12', muscles: 'Mid-Back, Lats', cues: 'Pull the handle to the lower ribs and squeeze the shoulder blades.' },
+      { group: 'Back', name: 'Barbell Row', category: 'Primary', sets: 3, reps: '6-10', muscles: 'Lats, Upper Back', cues: 'Hinge at the hips, keep the back flat, and row toward the belly.' },
+      { group: 'Back', name: 'Single-Arm Dumbbell Row', category: 'Accessory', sets: 3, reps: '8-12', muscles: 'Lats, Rear Delts', cues: 'Brace on a bench and pull the dumbbell toward the hip.' },
+      { group: 'Back', name: 'Face Pull', category: 'Accessory', sets: 3, reps: '12-15', muscles: 'Rear Delts, Upper Back', cues: 'Pull the rope toward the face and rotate the hands out at the end.' },
+      { group: 'Shoulders', name: 'Overhead Press', category: 'Primary', sets: 3, reps: '6-10', muscles: 'Shoulders, Triceps', cues: 'Brace the glutes and press the bar over the mid-foot.' },
+      { group: 'Shoulders', name: 'Dumbbell Shoulder Press', category: 'Primary', sets: 3, reps: '8-12', muscles: 'Shoulders, Triceps', cues: 'Start with the dumbbells at shoulder height and press without banging them together.' },
+      { group: 'Shoulders', name: 'Lateral Raise', category: 'Accessory', sets: 3, reps: '12-15', muscles: 'Side Delts', cues: 'Lead with the elbows and stop at shoulder height.' },
+      { group: 'Shoulders', name: 'Rear Delt Fly', category: 'Accessory', sets: 3, reps: '12-15', muscles: 'Rear Delts', cues: 'Hinge forward and sweep the arms out with a slight elbow bend.' },
+      { group: 'Arms', name: 'Barbell Curl', category: 'Accessory', sets: 3, reps: '8-12', muscles: 'Biceps', cues: 'Elbows stay near the ribs. Lower the bar all the way.' },
+      { group: 'Arms', name: 'Dumbbell Curl', category: 'Accessory', sets: 3, reps: '8-12', muscles: 'Biceps', cues: 'Supinate the palm as you curl and control the way down.' },
+      { group: 'Arms', name: 'Hammer Curl', category: 'Accessory', sets: 3, reps: '10-12', muscles: 'Biceps, Forearms', cues: 'Palms face each other the whole rep.' },
+      { group: 'Arms', name: 'Tricep Pushdown', category: 'Accessory', sets: 3, reps: '10-12', muscles: 'Triceps', cues: 'Pin the elbows to your sides and straighten the arms.' },
+      { group: 'Arms', name: 'Overhead Tricep Extension', category: 'Accessory', sets: 3, reps: '10-12', muscles: 'Triceps', cues: 'Keep the upper arms still and lower the weight behind the head.' },
+      { group: 'Legs', name: 'Back Squat', category: 'Primary', sets: 3, reps: '6-10', muscles: 'Quads, Glutes', cues: 'Brace, sit between the hips, and keep the knees tracking over the toes.' },
+      { group: 'Legs', name: 'Leg Press', category: 'Primary', sets: 3, reps: '8-12', muscles: 'Quads, Glutes', cues: 'Lower until the knees are around 90 degrees without the lower back rounding.' },
+      { group: 'Legs', name: 'Romanian Deadlift', category: 'Primary', sets: 3, reps: '8-12', muscles: 'Hamstrings, Glutes', cues: 'Soft knees, push the hips back, and stop when the hamstrings stretch.' },
+      { group: 'Legs', name: 'Walking Lunge', category: 'Accessory', sets: 3, reps: '8-12', muscles: 'Quads, Glutes', cues: 'Take a long step and drop the back knee toward the floor.' },
+      { group: 'Legs', name: 'Bulgarian Split Squat', category: 'Accessory', sets: 3, reps: '8-12', muscles: 'Quads, Glutes', cues: 'Rear foot on a bench. Keep the front heel down.' },
+      { group: 'Legs', name: 'Leg Extension', category: 'Accessory', sets: 3, reps: '10-15', muscles: 'Quads', cues: 'Squeeze at the top and lower slowly.' },
+      { group: 'Legs', name: 'Leg Curl', category: 'Accessory', sets: 3, reps: '10-12', muscles: 'Hamstrings', cues: 'Hips stay down. Curl the heels toward the glutes.' },
+      { group: 'Legs', name: 'Hip Thrust', category: 'Primary', sets: 3, reps: '8-12', muscles: 'Glutes', cues: 'Chin tucked, drive through the heels, and pause at the top.' },
+      { group: 'Legs', name: 'Calf Raise', category: 'Accessory', sets: 3, reps: '12-15', muscles: 'Calves', cues: 'Pause at the top and lower the heels below the step if you have one.' },
+      { group: 'Core', name: 'Plank', category: 'Core', sets: 3, reps: '30-45s', muscles: 'Core', cues: 'Ribs down, glutes squeezed, and the body in one line.' },
+      { group: 'Core', name: 'Hanging Leg Raise', category: 'Core', sets: 3, reps: '8-15', muscles: 'Abs, Hip Flexors', cues: 'Curl the pelvis up instead of swinging the legs.' },
+      { group: 'Core', name: 'Cable Crunch', category: 'Core', sets: 3, reps: '10-15', muscles: 'Abs', cues: 'Hold the rope by the head and round the spine down.' },
+      { group: 'Core', name: 'Pallof Press', category: 'Core', sets: 3, reps: '10-12', muscles: 'Obliques', cues: 'Press the cable straight out and resist the twist.' }
+    ];
+
     /* =========================================================================
        2. THEMES — 8 Curated Accent Swatches + Dark/Light Surface Mode
        ========================================================================= */
@@ -961,7 +1057,8 @@
         displayName: 'Gym Log',
         unit: 'kg',            // 'kg' | 'lbs'
         accent: 'cobalt',      // key from THEMES
-        surfaceMode: 'dark'    // 'dark' | 'light'
+        surfaceMode: 'dark',   // 'dark' | 'light'
+        onboardingComplete: false
       }
     };
 
@@ -996,10 +1093,8 @@
       loadAll() {
         try {
           const p = localStorage.getItem(this.key('program'));
-          STATE.program = p ? JSON.parse(p) : deepClone(DEFAULT_PROGRAM);
-          if (!STATE.program || typeof STATE.program !== 'object' || Object.keys(STATE.program).length === 0) {
-            STATE.program = deepClone(DEFAULT_PROGRAM);
-          }
+          const parsedProgram = p ? JSON.parse(p) : {};
+          STATE.program = parsedProgram && typeof parsedProgram === 'object' && !Array.isArray(parsedProgram) ? parsedProgram : {};
 
           const h = localStorage.getItem(this.key('history'));
           const parsedHistory = h ? JSON.parse(h) : [];
@@ -1017,11 +1112,11 @@
 
           const savedDay = localStorage.getItem(this.key('active_day'));
           const dayNames = Object.keys(STATE.program);
-          STATE.activeDay = (savedDay && STATE.program[savedDay]) ? savedDay : dayNames[0];
+          STATE.activeDay = (savedDay && STATE.program[savedDay]) ? savedDay : (dayNames[0] || '');
           STATE.programSelectedDay = STATE.activeDay;
         } catch (err) {
           console.error('Storage load error:', err);
-          STATE.program = deepClone(DEFAULT_PROGRAM);
+          STATE.program = {};
           STATE.drafts = {};
           STATE.history = [];
         }
@@ -1286,6 +1381,11 @@
       daySelector() {
         const bar = document.getElementById('daySelectorBar');
         const days = Object.keys(STATE.program);
+        if (days.length === 0) {
+          bar.className = '';
+          bar.innerHTML = `<button type="button" onclick="openSetup()" class="w-full min-h-[54px] rounded-2xl border text-xs font-extrabold theme-pill-active">Build your workout days</button>`;
+          return;
+        }
         const useGrid = days.length <= 3;
 
         bar.className = useGrid
@@ -1767,11 +1867,24 @@
 
       program() {
         const days = Object.keys(STATE.program);
+        const pillsEl = document.getElementById('programDayPills');
+        if (days.length === 0) {
+          STATE.programSelectedDay = '';
+          pillsEl.innerHTML = `<button type="button" onclick="openSetup()" class="min-h-[38px] px-3 rounded-xl text-xs font-extrabold border border-dashed shrink-0 theme-pill-active">Build your days</button>`;
+          document.getElementById('programActiveDayTitle').textContent = 'No days yet';
+          document.getElementById('programDayCountBadge').textContent = '0 exercises';
+          document.getElementById('deleteProgramDayBtn').classList.add('hidden');
+          document.getElementById('programExerciseList').innerHTML = `
+            <div class="theme-card border rounded-2xl p-6 text-center space-y-2">
+              <div class="text-sm font-bold">No days yet</div>
+              <p class="text-xs" style="color: var(--text-muted);">Create a day, add exercises, then come back here to reorder them.</p>
+            </div>`;
+          return;
+        }
         if (!STATE.program[STATE.programSelectedDay]) STATE.programSelectedDay = days[0];
         const day = STATE.programSelectedDay;
         const exercises = STATE.program[day] || [];
 
-        const pillsEl = document.getElementById('programDayPills');
         pillsEl.innerHTML = days.map(d => {
           const active = d === day;
           return `
@@ -2130,7 +2243,7 @@
       },
 
       applyRemote(row) {
-        if (row.program && typeof row.program === 'object' && Object.keys(row.program).length) {
+        if (row.program && typeof row.program === 'object' && !Array.isArray(row.program)) {
           STATE.program = row.program;
         }
         STATE.history = Array.isArray(row.history) ? row.history : [];
@@ -2146,7 +2259,7 @@
           }, next);
         }
         const days = Object.keys(STATE.program);
-        STATE.activeDay = (row.active_day && STATE.program[row.active_day]) ? row.active_day : days[0];
+        STATE.activeDay = (row.active_day && STATE.program[row.active_day]) ? row.active_day : (days[0] || '');
         STATE.programSelectedDay = STATE.activeDay;
         STORAGE.ensureAllDraftsExist();
         this.remoteUpdatedAt = row.updated_at || null;
@@ -2180,7 +2293,7 @@
         if (legacy.program && typeof legacy.program === 'object' && Object.keys(legacy.program).length) {
           STATE.program = legacy.program;
         } else {
-          STATE.program = deepClone(DEFAULT_PROGRAM);
+          STATE.program = {};
         }
         STATE.history = Array.isArray(legacy.history) ? legacy.history : [];
         STATE.drafts = legacy.drafts && typeof legacy.drafts === 'object' ? legacy.drafts : {};
@@ -2188,7 +2301,7 @@
           STATE.settings = Object.assign({}, STATE.settings, legacy.settings);
         }
         const days = Object.keys(STATE.program);
-        STATE.activeDay = legacy.activeDay && STATE.program[legacy.activeDay] ? legacy.activeDay : days[0];
+        STATE.activeDay = legacy.activeDay && STATE.program[legacy.activeDay] ? legacy.activeDay : (days[0] || '');
         STATE.programSelectedDay = STATE.activeDay;
         STORAGE.ensureAllDraftsExist();
         STORAGE.persistAll();
@@ -3223,6 +3336,7 @@
       document.getElementById('bootScreen').classList.add('is-hidden');
       document.getElementById('appShell').classList.add('is-hidden');
       document.getElementById('authGate').classList.remove('is-hidden');
+      document.getElementById('setupGate').classList.add('is-hidden');
       const hasLegacy = !localStorage.getItem('gymlog_legacy_migrated') && !!(
         localStorage.getItem('gymlog_v2_history') ||
         localStorage.getItem('gymlog_v2_program') ||
@@ -3242,9 +3356,31 @@
       el.classList.remove('is-hidden');
     }
 
+    function setAuthNotice(message) {
+      const el = document.getElementById('authNotice');
+      if (!el) return;
+      if (!message) {
+        el.textContent = '';
+        el.classList.add('is-hidden');
+        return;
+      }
+      el.textContent = message;
+      el.classList.remove('is-hidden');
+    }
+
+    function authReturnUrl() {
+      const url = new URL(window.location.href);
+      url.hash = '';
+      url.search = '';
+      if (url.pathname.endsWith('index.html')) url.pathname = url.pathname.slice(0, -'index.html'.length);
+      if (!url.pathname.endsWith('/')) url.pathname += '/';
+      return url.origin + url.pathname;
+    }
+
     function setAuthMode(mode) {
       AUTH_MODE = mode === 'signup' ? 'signup' : 'signin';
       document.getElementById('authNameWrap').classList.toggle('is-hidden', AUTH_MODE !== 'signup');
+      document.getElementById('authSignupHint').classList.toggle('is-hidden', AUTH_MODE !== 'signup');
       document.getElementById('authTitle').textContent = AUTH_MODE === 'signup' ? 'Create your log' : 'Welcome back';
       document.getElementById('authSubmitBtn').textContent = AUTH_MODE === 'signup' ? 'Create account' : 'Sign in';
       document.getElementById('authSwitchBtn').textContent = AUTH_MODE === 'signup'
@@ -3252,6 +3388,7 @@
         : 'New here? Create an account';
       document.getElementById('authPassword').setAttribute('autocomplete', AUTH_MODE === 'signup' ? 'new-password' : 'current-password');
       setAuthError('');
+      setAuthNotice('');
     }
 
     async function handleAuthSubmit(event) {
@@ -3273,11 +3410,15 @@
       try {
         if (AUTH_MODE === 'signup') {
           CLOUD.pendingDisplayName = name;
-          const { data, error } = await CLOUD.client.auth.signUp({ email, password });
+          const { data, error } = await CLOUD.client.auth.signUp({
+            email,
+            password,
+            options: { emailRedirectTo: authReturnUrl() }
+          });
           if (error) throw error;
           if (!data.session) {
             setAuthMode('signin');
-            setAuthError('Check your email for a confirmation link, then sign in. To skip that step, turn off Confirm email in your Supabase project.');
+            setAuthNotice('Check your email and tap Confirm. Then sign in here with the same email and password. If the email link opens a 404 page, your account is still confirmed — come back to this page and sign in.');
           }
         } else {
           const { error } = await CLOUD.client.auth.signInWithPassword({ email, password });
@@ -3321,6 +3462,300 @@
       });
     }
 
+    const SETUP = {
+      days: {},
+      current: [],
+      filter: '',
+      editing: ''
+    };
+
+    function isUntouchedDefaultProgram(program) {
+      const days = Object.keys(program || {});
+      const defDays = Object.keys(DEFAULT_PROGRAM);
+      if (days.length !== defDays.length) return false;
+      return defDays.every(day => {
+        const a = program[day] || [];
+        const b = DEFAULT_PROGRAM[day] || [];
+        if (a.length !== b.length) return false;
+        return a.every((ex, i) => ex.name === b[i].name);
+      });
+    }
+
+    function maybeOfferSetup() {
+      const gate = document.getElementById('setupGate');
+      if (!gate || !gate.classList.contains('is-hidden')) return;
+      if (STATE.settings.onboardingComplete) return;
+      const empty = !STATE.program || Object.keys(STATE.program).length === 0;
+      if (empty || isUntouchedDefaultProgram(STATE.program)) {
+        openSetup();
+        return;
+      }
+      STATE.settings.onboardingComplete = true;
+      STORAGE.silent = true;
+      STORAGE.saveSettings();
+      STORAGE.silent = false;
+    }
+
+    function openSetup() {
+      SETUP.days = {};
+      SETUP.current = [];
+      SETUP.filter = '';
+      SETUP.editing = '';
+      if (!isUntouchedDefaultProgram(STATE.program)) {
+        Object.entries(STATE.program || {}).forEach(([day, list]) => {
+          SETUP.days[day] = (list || []).map(exerciseFromProgram);
+        });
+      }
+      const search = document.getElementById('setupSearch');
+      const dayName = document.getElementById('setupDayName');
+      if (search) search.value = '';
+      if (dayName) dayName.value = '';
+      document.getElementById('setupCustomName').value = '';
+      document.getElementById('setupCustomSets').value = '3';
+      document.getElementById('setupCustomReps').value = '8-12';
+      setupShowWelcome();
+      document.getElementById('setupGate').classList.remove('is-hidden');
+    }
+
+    function exerciseFromProgram(ex) {
+      const parts = String(ex.target || '3 × 8-12').split('×');
+      return {
+        name: ex.name,
+        category: ex.category || 'Accessory',
+        muscles: ex.muscles || '',
+        cues: ex.cues || '',
+        sets: Math.max(1, parseInt(parts[0], 10) || 3),
+        reps: (parts[1] || '8-12').trim() || '8-12'
+      };
+    }
+
+    function setupShowWelcome() {
+      document.getElementById('setupWelcome').classList.remove('is-hidden');
+      document.getElementById('setupBuilder').classList.add('is-hidden');
+    }
+
+    function setupStartBlank() {
+      document.getElementById('setupWelcome').classList.add('is-hidden');
+      document.getElementById('setupBuilder').classList.remove('is-hidden');
+      setupRender();
+    }
+
+    function setupUseStarter() {
+      STATE.program = deepClone(DEFAULT_PROGRAM);
+      commitSetupProgram();
+    }
+
+    function setupOnNameInput() {}
+
+    function setupPickName(name) {
+      document.getElementById('setupDayName').value = name;
+    }
+
+    function setupSetFilter(value) {
+      SETUP.filter = value || '';
+      setupRenderLibrary();
+    }
+
+    function setupSaveDay(silent) {
+      const name = document.getElementById('setupDayName').value.trim();
+      if (!name) {
+        showToast('Name the day first.', 'info');
+        return false;
+      }
+      if (!SETUP.current.length) {
+        showToast('Add at least one exercise.', 'info');
+        return false;
+      }
+      if (SETUP.editing && SETUP.editing !== name) delete SETUP.days[SETUP.editing];
+      SETUP.days[name] = SETUP.current.map(ex => Object.assign({}, ex));
+      SETUP.editing = '';
+      SETUP.current = [];
+      document.getElementById('setupDayName').value = '';
+      setupRender();
+      if (!silent) showToast(`${name} saved. Add another day, or tap Done.`, 'success');
+      return true;
+    }
+
+    function setupEditDay(name) {
+      SETUP.editing = name;
+      SETUP.current = (SETUP.days[name] || []).map(ex => Object.assign({}, ex));
+      document.getElementById('setupDayName').value = name;
+      document.getElementById('setupWelcome').classList.add('is-hidden');
+      document.getElementById('setupBuilder').classList.remove('is-hidden');
+      setupRender();
+    }
+
+    function setupAddLibrary(index) {
+      const src = EXERCISE_LIBRARY[index];
+      if (!src) return;
+      if (SETUP.current.some(ex => ex.name.toLowerCase() === src.name.toLowerCase())) {
+        showToast('That exercise is already on this day.', 'info');
+        return;
+      }
+      SETUP.current.push({
+        name: src.name,
+        category: src.category,
+        muscles: src.muscles,
+        cues: src.cues,
+        sets: src.sets,
+        reps: src.reps
+      });
+      setupRenderSelected();
+    }
+
+    function setupAddCustom() {
+      const name = document.getElementById('setupCustomName').value.trim();
+      const sets = Math.max(1, Math.min(10, parseInt(document.getElementById('setupCustomSets').value, 10) || 3));
+      const reps = document.getElementById('setupCustomReps').value.trim() || '8-12';
+      if (!name) {
+        showToast('Type an exercise name.', 'info');
+        return;
+      }
+      if (SETUP.current.some(ex => ex.name.toLowerCase() === name.toLowerCase())) {
+        showToast('That exercise is already on this day.', 'info');
+        return;
+      }
+      SETUP.current.push({ name, category: 'Accessory', muscles: '', cues: '', sets, reps });
+      document.getElementById('setupCustomName').value = '';
+      setupRenderSelected();
+    }
+
+    function setupChangeSets(index, delta) {
+      const ex = SETUP.current[index];
+      if (!ex) return;
+      ex.sets = Math.max(1, Math.min(10, (parseInt(ex.sets, 10) || 1) + delta));
+      setupRenderSelected();
+    }
+
+    function setupChangeReps(index, value) {
+      if (SETUP.current[index]) SETUP.current[index].reps = value;
+    }
+
+    function setupRemoveExercise(index) {
+      SETUP.current.splice(index, 1);
+      setupRenderSelected();
+    }
+
+    function setupMoveExercise(index, dir) {
+      const next = index + dir;
+      if (next < 0 || next >= SETUP.current.length) return;
+      const [item] = SETUP.current.splice(index, 1);
+      SETUP.current.splice(next, 0, item);
+      setupRenderSelected();
+    }
+
+    function setupRender() {
+      const names = Object.keys(SETUP.days);
+      document.getElementById('setupSavedDays').innerHTML = names.map(name => `
+        <button type="button" onclick="setupEditDay('${escapeHtml(name).replace(/'/g, "\\'")}')" class="min-h-[38px] px-3 rounded-xl border text-xs font-bold shrink-0 ${SETUP.editing === name ? 'theme-btn-accent border-transparent' : ''}" style="${SETUP.editing === name ? '' : 'background: var(--bg-card); border-color: var(--border-main); color: var(--text-secondary);'}">${escapeHtml(name)}</button>
+      `).join('');
+      document.getElementById('setupDoneBtn').classList.toggle('is-hidden', names.length === 0);
+      document.getElementById('setupNameChips').innerHTML = DAY_NAME_SUGGESTIONS.map(name => `
+        <button type="button" onclick="setupPickName('${escapeHtml(name).replace(/'/g, "\\'")}')" class="min-h-[34px] px-3 rounded-xl border text-[11px] font-bold shrink-0" style="background: var(--bg-input); border-color: var(--border-main); color: var(--text-secondary);">${escapeHtml(name)}</button>
+      `).join('');
+      setupRenderSelected();
+      setupRenderLibrary();
+    }
+
+    function setupRenderSelected() {
+      const list = document.getElementById('setupSelectedList');
+      document.getElementById('setupExerciseCount').textContent = String(SETUP.current.length);
+      if (!SETUP.current.length) {
+        list.innerHTML = `<p class="text-[11px]" style="color: var(--text-muted);">Nothing here yet. Search the list below, or type your own exercise.</p>`;
+        return;
+      }
+      list.innerHTML = SETUP.current.map((ex, i) => `
+        <article class="rounded-xl border p-2.5 space-y-2" style="background: var(--bg-input); border-color: var(--border-main);">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-extrabold truncate">${escapeHtml(ex.name)}</div>
+            <button type="button" onclick="setupRemoveExercise(${i})" class="text-[11px] font-bold text-rose-500">Remove</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="setupMoveExercise(${i}, -1)" class="w-8 h-8 rounded-lg border text-xs" style="border-color: var(--border-main); color: var(--text-secondary);">↑</button>
+            <button type="button" onclick="setupMoveExercise(${i}, 1)" class="w-8 h-8 rounded-lg border text-xs" style="border-color: var(--border-main); color: var(--text-secondary);">↓</button>
+            <button type="button" onclick="setupChangeSets(${i}, -1)" class="w-8 h-8 rounded-lg border text-sm font-bold" style="border-color: var(--border-main); color: var(--text-secondary);">−</button>
+            <span class="text-xs font-extrabold w-8 text-center">${ex.sets} sets</span>
+            <button type="button" onclick="setupChangeSets(${i}, 1)" class="w-8 h-8 rounded-lg border text-sm font-bold" style="border-color: var(--border-main); color: var(--text-secondary);">+</button>
+            <input type="text" value="${escapeHtml(ex.reps)}" oninput="setupChangeReps(${i}, this.value)" aria-label="Reps" class="theme-input border min-h-[36px] w-20 rounded-lg px-2 text-xs font-bold text-center" />
+            <span class="text-[10px] font-bold" style="color: var(--text-muted);">reps</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function setupRenderLibrary() {
+      const query = SETUP.filter.trim().toLowerCase();
+      const groups = [];
+      EXERCISE_LIBRARY.forEach((ex, index) => {
+        const hay = `${ex.name} ${ex.group} ${ex.muscles}`.toLowerCase();
+        if (query && !hay.includes(query)) return;
+        let group = groups.find(item => item.name === ex.group);
+        if (!group) {
+          group = { name: ex.group, items: [] };
+          groups.push(group);
+        }
+        group.items.push({ ex, index });
+      });
+      const root = document.getElementById('setupLibrary');
+      if (!groups.length) {
+        root.innerHTML = `<p class="text-[11px]" style="color: var(--text-muted);">No matches. Add it with your own exercise name above.</p>`;
+        return;
+      }
+      root.innerHTML = groups.map(group => `
+        <div class="space-y-1.5">
+          <div class="text-[10px] font-extrabold uppercase tracking-wide" style="color: var(--text-muted);">${escapeHtml(group.name)}</div>
+          ${group.items.map(({ ex, index }) => `
+            <button type="button" onclick="setupAddLibrary(${index})" class="w-full min-h-[44px] rounded-xl border px-3 py-2 flex items-center justify-between text-left" style="background: var(--bg-input); border-color: var(--border-main);">
+              <span>
+                <span class="block text-xs font-bold">${escapeHtml(ex.name)}</span>
+                <span class="block text-[10px]" style="color: var(--text-muted);">${ex.sets} × ${escapeHtml(ex.reps)}</span>
+              </span>
+              <span class="text-[11px] font-extrabold" style="color: var(--accent);">Add</span>
+            </button>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    function setupFinish() {
+      const pendingName = document.getElementById('setupDayName').value.trim();
+      if ((pendingName || SETUP.current.length) && !setupSaveDay(true)) return;
+      if (Object.keys(SETUP.days).length === 0) {
+        showToast('Save at least one day first.', 'info');
+        return;
+      }
+      const program = {};
+      Object.entries(SETUP.days).forEach(([day, list]) => {
+        program[day] = list.map(ex => ({
+          name: ex.name,
+          category: ex.category || 'Accessory',
+          target: `${ex.sets} × ${ex.reps || '8-12'}`,
+          muscles: ex.muscles || '',
+          cues: ex.cues || ''
+        }));
+      });
+      STATE.program = program;
+      commitSetupProgram();
+    }
+
+    function commitSetupProgram() {
+      STATE.settings.onboardingComplete = true;
+      const days = Object.keys(STATE.program);
+      STATE.activeDay = days[0] || '';
+      STATE.programSelectedDay = STATE.activeDay;
+      STATE.drafts = {};
+      STORAGE.ensureAllDraftsExist();
+      STORAGE.silent = true;
+      STORAGE.saveProgram();
+      STORAGE.saveDrafts();
+      STORAGE.saveSettings();
+      STORAGE.silent = false;
+      if (typeof CLOUD !== 'undefined' && CLOUD.schedulePush) CLOUD.schedulePush();
+      document.getElementById('setupGate').classList.add('is-hidden');
+      RENDER.all();
+      showToast('Your days are at the top. Open one and log the workout.', 'success');
+    }
+
     function startApp() {
       const dateInput = document.getElementById('workoutDateInput');
       if (!appStarted) {
@@ -3330,6 +3765,7 @@
       STATE.date = getTodayISO();
       dateInput.value = STATE.date;
       RENDER.all();
+      maybeOfferSetup();
     }
 
     function boot() {
