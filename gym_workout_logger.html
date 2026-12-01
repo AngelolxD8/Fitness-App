@@ -1,0 +1,3398 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta id="metaThemeColor" name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Gym Log</title>
+  <meta name="robots" content="noindex" />
+  <meta name="apple-mobile-web-app-title" content="Gym Log" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- ==================== DESIGN TOKENS & DYNAMIC THEME VARIABLES ==================== -->
+  <style>
+    :root {
+      /* Dynamic Accent Tokens (Updated by JS Theme Customizer) */
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-fg: #ffffff;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --accent-border: rgba(59, 130, 246, 0.45);
+      --accent-glow: rgba(59, 130, 246, 0.28);
+
+      /* Dark Mode Surface Tokens (Default) */
+      --bg-outer: #060911;
+      --bg-shell: #0b0f19;
+      --bg-card: #131a2b;
+      --bg-card-alt: #182136;
+      --bg-input: #0b101d;
+      --bg-subtle: rgba(148, 163, 184, 0.08);
+      --border-main: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --nav-bg: rgba(11, 15, 25, 0.94);
+    }
+
+    html[data-mode="light"] {
+      /* Light Mode Surface Tokens */
+      --bg-outer: #e2e8f0;
+      --bg-shell: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-alt: #f1f5f9;
+      --bg-input: #f8fafc;
+      --bg-subtle: rgba(15, 23, 42, 0.05);
+      --border-main: rgba(15, 23, 42, 0.11);
+      --border-strong: rgba(15, 23, 42, 0.22);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --nav-bg: rgba(255, 255, 255, 0.94);
+    }
+
+    body {
+      background-color: var(--bg-outer);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      background-color: var(--bg-shell);
+      border-color: var(--border-main);
+    }
+
+    .theme-card {
+      background-color: var(--bg-card);
+      border-color: var(--border-main);
+    }
+
+    .theme-card-alt {
+      background-color: var(--bg-card-alt);
+      border-color: var(--border-main);
+    }
+
+    .theme-input {
+      background-color: var(--bg-input);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .theme-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .theme-input::placeholder {
+      color: var(--text-muted);
+      opacity: 1;
+    }
+
+    .theme-btn-accent {
+      background-color: var(--accent);
+      color: var(--accent-fg);
+      box-shadow: 0 8px 20px -6px var(--accent-glow);
+    }
+
+    .theme-btn-accent:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .theme-pill-active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    /* Hide scrollbars cleanly on horizontal pill bars */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Safe-area spacing for iOS/Android standalone home screen apps */
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    .safe-top {
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+    }
+
+    .is-hidden { display: none !important; }
+  </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+
+  <div id="bootScreen" class="fixed inset-0 z-[80] flex items-center justify-center px-6" style="background: var(--bg-outer);">
+    <div class="text-center space-y-2">
+      <div class="text-sm font-extrabold">Gym Log</div>
+      <p class="text-xs" style="color: var(--text-muted);">Opening your workouts…</p>
+    </div>
+  </div>
+
+  <div id="authGate" class="is-hidden fixed inset-0 z-[70] overflow-y-auto" style="background: var(--bg-outer);">
+    <div class="min-h-full flex items-center justify-center px-4 py-10">
+      <div class="w-full max-w-[420px] theme-card border rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 theme-btn-accent">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
+            </svg>
+          </div>
+          <div>
+            <h1 id="authTitle" class="text-lg font-extrabold tracking-tight">Welcome back</h1>
+            <p class="text-[11px] mt-0.5" style="color: var(--text-muted);">Your own log. Friends use the same link with their own email.</p>
+          </div>
+        </div>
+
+        <p id="authLegacyNote" class="is-hidden text-[11px] leading-relaxed rounded-xl border px-3 py-2" style="background: var(--accent-soft); border-color: var(--accent-border); color: var(--text-secondary);">
+          Workouts already stored on this phone will be copied into the account you create.
+        </p>
+
+        <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3">
+          <div id="authNameWrap" class="is-hidden">
+            <label for="authName" class="block text-xs font-bold mb-1.5" style="color: var(--text-secondary);">Display name</label>
+            <input id="authName" type="text" maxlength="28" autocomplete="nickname" placeholder="Alex" class="theme-input border w-full min-h-[46px] rounded-xl px-3 text-sm font-semibold" />
+          </div>
+          <div>
+            <label for="authEmail" class="block text-xs font-bold mb-1.5" style="color: var(--text-secondary);">Email</label>
+            <input id="authEmail" type="email" required autocomplete="username" placeholder="you@email.com" class="theme-input border w-full min-h-[46px] rounded-xl px-3 text-sm font-semibold" />
+          </div>
+          <div>
+            <label for="authPassword" class="block text-xs font-bold mb-1.5" style="color: var(--text-secondary);">Password</label>
+            <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters" class="theme-input border w-full min-h-[46px] rounded-xl px-3 text-sm font-semibold" />
+          </div>
+          <p id="authError" class="is-hidden text-[11px] font-semibold leading-relaxed text-rose-500"></p>
+          <button id="authSubmitBtn" type="submit" class="w-full min-h-[48px] rounded-2xl font-extrabold text-sm theme-btn-accent disabled:opacity-60">Sign in</button>
+        </form>
+
+        <button id="authSwitchBtn" type="button" onclick="setAuthMode(AUTH_MODE === 'signup' ? 'signin' : 'signup')" class="w-full text-xs font-bold py-1" style="color: var(--accent);">
+          New here? Create an account
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MOBILE-FIRST APP SHELL ==================== -->
+  <div id="appShell" class="is-hidden app-shell mx-auto min-h-screen w-full max-w-[480px] sm:border-x sm:shadow-2xl flex flex-col relative">
+
+    <!-- ==================== STICKY HEADER ==================== -->
+    <header class="sticky top-0 z-30 safe-top backdrop-blur-md border-b px-4 pb-3" style="background-color: var(--nav-bg); border-color: var(--border-main);">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Brand & Live Session Stats -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 theme-btn-accent">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 id="headerBrandTitle" class="text-base font-extrabold tracking-tight leading-tight truncate">Gym Log</h1>
+            <div class="text-[11px] font-semibold flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5" style="color: var(--text-muted);">
+              <span id="statCompleted" style="color: var(--accent);">0/6 done</span>
+              <span>•</span>
+              <span id="statVolume">0 kg</span>
+              <span>•</span>
+              <span id="cloudStatusLabel">This phone</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Workout Date Selector -->
+        <div class="shrink-0">
+          <input
+            type="date"
+            id="workoutDateInput"
+            aria-label="Workout Date"
+            class="theme-input border text-xs font-bold rounded-xl px-2.5 min-h-[40px] cursor-pointer"
+          />
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== VIEW 1: WORKOUT LOG ==================== -->
+    <main id="viewLog" class="flex-1 px-3.5 pt-3.5 pb-40 space-y-3.5">
+
+      <!-- Dynamic Workout Day Selector (Push / Pull / Leg + Custom Days) -->
+      <section aria-label="Select Workout Day">
+        <div id="daySelectorBar" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </section>
+
+      <!-- Same as Last Time (All) Button -->
+      <section>
+        <button
+          id="sameAllBtn"
+          type="button"
+          onclick="applySameAsLastAll()"
+          class="w-full min-h-[52px] rounded-2xl border px-3.5 py-2.5 flex items-center justify-between text-left transition-all active:scale-[0.99]"
+          style="background-color: var(--accent-soft); border-color: var(--accent-border);"
+        >
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 theme-btn-accent">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold truncate" style="color: var(--text-primary);">Same as Last Time (All)</div>
+              <div id="sameAllSubtitle" class="text-[11px] truncate" style="color: var(--text-muted);">Auto-fill weights & reps from prior session</div>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1.5 rounded-xl shrink-0 ml-2 theme-btn-accent">Fill</span>
+        </button>
+      </section>
+
+      <!-- Built-in Rest Timer Bar -->
+      <section aria-label="Rest Timer" class="theme-card border rounded-2xl p-3 space-y-2.5 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4" style="color: var(--accent);" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="text-xs font-bold">Rest Timer</span>
+            <span id="timerDisplay" class="font-mono text-sm font-extrabold px-2.5 py-0.5 rounded-lg border" style="background-color: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);">00:00</span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              onclick="TIMER.add(15)"
+              class="min-h-[36px] px-2.5 rounded-xl border text-[11px] font-bold transition-transform active:scale-95"
+              style="background-color: var(--bg-input); border-color: var(--border-strong); color: var(--text-secondary);"
+            >+15s</button>
+            <button
+              id="timerPauseBtn"
+              type="button"
+              onclick="TIMER.togglePause()"
+              class="hidden min-h-[36px] px-2.5 rounded-xl border text-[11px] font-bold transition-transform active:scale-95 theme-pill-active"
+            >Pause</button>
+            <button
+              type="button"
+              onclick="TIMER.reset()"
+              class="min-h-[36px] px-2.5 rounded-xl border text-[11px] font-bold transition-transform active:scale-95"
+              style="background-color: var(--bg-input); border-color: var(--border-main); color: var(--text-muted);"
+            >Reset</button>
+          </div>
+        </div>
+
+        <!-- Timer Progress Bar -->
+        <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--bg-subtle);">
+          <div id="timerProgressBar" class="h-full rounded-full transition-all duration-300 w-0" style="background-color: var(--accent);"></div>
+        </div>
+
+        <!-- Timer Presets -->
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" onclick="TIMER.start(60)" class="min-h-[38px] rounded-xl border text-xs font-bold transition-transform active:scale-95" style="background-color: var(--bg-input); border-color: var(--border-main); color: var(--text-secondary);">60s</button>
+          <button type="button" onclick="TIMER.start(90)" class="min-h-[38px] rounded-xl border text-xs font-bold transition-transform active:scale-95" style="background-color: var(--bg-input); border-color: var(--border-main); color: var(--text-secondary);">90s</button>
+          <button type="button" onclick="TIMER.start(120)" class="min-h-[38px] rounded-xl border text-xs font-bold transition-transform active:scale-95" style="background-color: var(--bg-input); border-color: var(--border-main); color: var(--text-secondary);">120s</button>
+          <button type="button" onclick="TIMER.start(180)" class="min-h-[38px] rounded-xl border text-xs font-bold transition-transform active:scale-95" style="background-color: var(--bg-input); border-color: var(--border-main); color: var(--text-secondary);">180s</button>
+        </div>
+      </section>
+
+      <!-- Dynamic Exercise Cards List -->
+      <section id="exerciseCardsList" class="space-y-3" aria-label="Exercises"></section>
+
+      <!-- Quick Add Extra Exercise (One-off for today) -->
+      <button
+        type="button"
+        onclick="openQuickAddModal()"
+        class="w-full min-h-[48px] rounded-2xl border-2 border-dashed text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
+        style="border-color: var(--border-strong); color: var(--text-muted);"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+        Add Extra Exercise for Today
+      </button>
+    </main>
+
+    <!-- ==================== FLOATING SUBMIT BUTTON (LOG TAB ONLY) ==================== -->
+    <div id="submitBarContainer" class="fixed bottom-[68px] left-1/2 -translate-x-1/2 w-full max-w-[480px] z-20 px-3.5 pb-2 pt-3 pointer-events-none" style="background: linear-gradient(to top, var(--bg-shell) 60%, transparent);">
+      <button
+        id="submitWorkoutBtn"
+        type="button"
+        onclick="handleSubmitWorkout()"
+        class="pointer-events-auto w-full min-h-[52px] rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] theme-btn-accent"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+        <span id="submitBtnLabel">Submit Workout (0 exercises)</span>
+      </button>
+    </div>
+
+    <!-- ==================== VIEW 2: HISTORY & DASHBOARD ==================== -->
+    <main id="viewHistory" class="hidden flex-1 px-3.5 pt-3.5 pb-24 space-y-3.5">
+
+      <!-- Summary KPI Cards -->
+      <section class="grid grid-cols-2 gap-2">
+        <div class="theme-card border rounded-2xl p-3">
+          <div id="kpiSessions" class="text-xl font-extrabold">0</div>
+          <div class="text-[11px] font-semibold mt-0.5" style="color: var(--text-muted);">Total Workouts <span id="kpiEntriesSub" class="opacity-75">(0 logs)</span></div>
+        </div>
+        <div class="theme-card border rounded-2xl p-3">
+          <div id="kpiThisMonth" class="text-xl font-extrabold" style="color: var(--accent);">0</div>
+          <div class="text-[11px] font-semibold mt-0.5" style="color: var(--text-muted);">Sessions This Month</div>
+        </div>
+        <div class="theme-card border rounded-2xl p-3">
+          <div id="kpiTotalVol" class="text-xl font-extrabold">0</div>
+          <div id="kpiVolLabel" class="text-[11px] font-semibold mt-0.5" style="color: var(--text-muted);">Total Volume (kg)</div>
+        </div>
+        <div class="theme-card border rounded-2xl p-3">
+          <div id="kpiPRCount" class="text-xl font-extrabold text-emerald-500">0</div>
+          <div class="text-[11px] font-semibold mt-0.5" style="color: var(--text-muted);">All-Time PRs Hit</div>
+        </div>
+      </section>
+
+      <!-- Exercise Progress Lookup Card -->
+      <section class="theme-card border rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--text-muted);">Exercise Progress Lookup</h2>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg theme-pill-active border">Live Stats</span>
+        </div>
+
+        <select
+          id="progressExerciseSelect"
+          onchange="RENDER.progressLookup()"
+          aria-label="Choose Exercise for Progress Lookup"
+          class="theme-input border w-full min-h-[44px] rounded-xl px-3 text-xs font-bold"
+        ></select>
+
+        <div id="progressLookupBody"></div>
+      </section>
+
+      <!-- Quick Actions: Export CSV + Load Demo Session -->
+      <section class="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onclick="SYNC.downloadCSV()"
+          class="min-h-[46px] rounded-2xl border px-3 text-xs font-bold flex items-center justify-center gap-1.5 transition-transform active:scale-95 theme-card"
+        >
+          <svg class="w-4 h-4 shrink-0" style="color: var(--accent);" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+          <span>Export CSV</span>
+        </button>
+        <button
+          type="button"
+          onclick="loadDemoSessions()"
+          class="min-h-[46px] rounded-2xl border px-3 text-xs font-bold flex items-center justify-center gap-1.5 transition-transform active:scale-95 theme-pill-active"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+          <span>Load Demo Session</span>
+        </button>
+      </section>
+
+      <!-- History Day Filter Pills -->
+      <section id="historyFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></section>
+
+      <!-- Recent Logged Sessions List -->
+      <section id="historySessionsList" class="space-y-3"></section>
+    </main>
+
+    <!-- ==================== VIEW 3: PROGRAM CUSTOMIZER ==================== -->
+    <main id="viewProgram" class="hidden flex-1 px-3.5 pt-3.5 pb-24 space-y-3.5">
+
+      <!-- Program Header Banner -->
+      <section class="theme-card border rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold">Customize Your Program</h2>
+            <p class="text-[11px] mt-0.5" style="color: var(--text-muted);">Add workout days, edit exercises, or reorder your split — saved privately on your phone.</p>
+          </div>
+        </div>
+
+        <!-- Program Day Pills + Add Day -->
+        <div id="programDayPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1"></div>
+      </section>
+
+      <!-- Active Program Day Controls -->
+      <section class="flex items-center justify-between gap-2 px-0.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <h3 id="programActiveDayTitle" class="text-sm font-extrabold truncate">Push Day</h3>
+          <span id="programDayCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-lg border theme-pill-active">6</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onclick="openProgramExerciseModal(null)"
+            class="min-h-[38px] px-3 rounded-xl text-xs font-extrabold flex items-center gap-1 transition-transform active:scale-95 theme-btn-accent"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+            Add Exercise
+          </button>
+          <button
+            id="deleteProgramDayBtn"
+            type="button"
+            onclick="promptDeleteProgramDay()"
+            title="Delete this Workout Day"
+            class="min-h-[38px] px-2.5 rounded-xl border border-rose-500/35 bg-rose-500/10 text-rose-500 text-xs font-bold transition-transform active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Editable Exercise List for Selected Day -->
+      <section id="programExerciseList" class="space-y-2.5"></section>
+
+      <!-- Reset Program to Default -->
+      <section class="pt-2">
+        <button
+          type="button"
+          onclick="promptResetDefaultProgram()"
+          class="w-full min-h-[46px] rounded-2xl border border-amber-500/35 bg-amber-500/10 text-amber-500 text-xs font-bold flex items-center justify-center gap-2 transition-transform active:scale-[0.99]"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+          Reset to Default Program
+        </button>
+      </section>
+    </main>
+
+    <!-- ==================== VIEW 4: SETTINGS & APPEARANCE ==================== -->
+    <main id="viewSettings" class="hidden flex-1 px-3.5 pt-3.5 pb-24 space-y-3.5">
+
+      <!-- 1. Theme & Appearance Customizer -->
+      <section class="theme-card border rounded-2xl p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-extrabold">Theme & Appearance</h2>
+            <p class="text-[11px]" style="color: var(--text-muted);">Pick your accent colour & surface mode</p>
+          </div>
+          <!-- Surface Mode Toggle -->
+          <div class="flex p-1 rounded-xl border" style="background-color: var(--bg-input); border-color: var(--border-main);">
+            <button
+              id="modeBtnDark"
+              type="button"
+              onclick="setSurfaceMode('dark')"
+              class="min-h-[34px] px-3 rounded-lg text-xs font-bold transition-all"
+            >Dark</button>
+            <button
+              id="modeBtnLight"
+              type="button"
+              onclick="setSurfaceMode('light')"
+              class="min-h-[34px] px-3 rounded-lg text-xs font-bold transition-all"
+            >Light</button>
+          </div>
+        </div>
+
+        <!-- 8 Curated Accent Colour Swatches -->
+        <div id="accentSwatchGrid" class="grid grid-cols-4 gap-2"></div>
+      </section>
+
+      <!-- 2. Personalization (Display Name & Weight Unit) -->
+      <section class="theme-card border rounded-2xl p-4 space-y-3.5">
+        <h2 class="text-sm font-extrabold">Personalization</h2>
+
+        <div>
+          <label for="displayNameInput" class="block text-xs font-bold mb-1.5" style="color: var(--text-secondary);">Header Title / Display Name</label>
+          <div class="flex gap-2">
+            <input
+              id="displayNameInput"
+              type="text"
+              maxlength="28"
+              placeholder="e.g., Alex's Gym Log"
+              class="theme-input border flex-1 min-h-[44px] rounded-xl px-3 text-xs font-semibold"
+            />
+            <button
+              type="button"
+              onclick="saveDisplayName()"
+              class="min-h-[44px] px-4 rounded-xl text-xs font-extrabold transition-transform active:scale-95 theme-btn-accent"
+            >Save</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <div>
+            <div class="text-xs font-bold" style="color: var(--text-secondary);">Weight Unit</div>
+            <div class="text-[11px]" style="color: var(--text-muted);">Adjusts labels & quick-bump (+2.5kg / +5lbs)</div>
+          </div>
+          <div class="flex p-1 rounded-xl border shrink-0" style="background-color: var(--bg-input); border-color: var(--border-main);">
+            <button id="unitBtnKg" type="button" onclick="setWeightUnit('kg')" class="min-h-[36px] px-3.5 rounded-lg text-xs font-extrabold transition-all">kg</button>
+            <button id="unitBtnLbs" type="button" onclick="setWeightUnit('lbs')" class="min-h-[36px] px-3.5 rounded-lg text-xs font-extrabold transition-all">lbs</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Account & cloud save -->
+      <section class="theme-card border rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold">Account & cloud save</h2>
+            <p id="cloudSettingsSubtitle" class="text-[11px]" style="color: var(--text-muted);">Each friend gets their own login. Workouts stay on this phone until Supabase is connected.</p>
+          </div>
+          <span id="settingsSyncStatus" class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg border shrink-0">This phone</span>
+        </div>
+
+        <div id="cloudSetupSteps" class="space-y-2 text-[11px] leading-relaxed" style="color: var(--text-secondary);">
+          <ol class="list-decimal list-inside space-y-1.5">
+            <li>Create a free project at supabase.com.</li>
+            <li>Open the SQL editor and run <strong>supabase/schema.sql</strong>.</li>
+            <li>Paste the project URL and anon key into <strong>js/config.js</strong>.</li>
+            <li>Publish the folder with GitHub Pages. The steps are in README.md.</li>
+          </ol>
+          <p style="color: var(--text-muted);">CSV and JSON export below still work if you want a spreadsheet copy.</p>
+        </div>
+
+        <div id="cloudAccountPanel" class="is-hidden space-y-2.5">
+          <div class="rounded-xl border px-3 py-2.5" style="background-color: var(--bg-input); border-color: var(--border-main);">
+            <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--text-muted);">Signed in as</div>
+            <div id="cloudAccountEmail" class="text-xs font-extrabold mt-0.5 break-all"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onclick="cloudSaveNow()"
+              class="min-h-[42px] rounded-xl text-xs font-extrabold transition-transform active:scale-95 theme-btn-accent"
+            >Save now</button>
+            <button
+              type="button"
+              onclick="promptSignOut()"
+              class="min-h-[42px] rounded-xl border text-xs font-bold transition-transform active:scale-95"
+              style="background-color: var(--bg-input); border-color: var(--border-main); color: var(--text-secondary);"
+            >Sign out</button>
+          </div>
+          <p class="text-[11px]" style="color: var(--text-muted);">Signing out keeps your workouts in your account. The next sign-in brings them back.</p>
+        </div>
+      </section>
+
+      <!-- 4. Backup, Restore & Data Management -->
+      <section class="theme-card border rounded-2xl p-4 space-y-2.5">
+        <h2 class="text-sm font-extrabold">Backup & Data Portability</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onclick="SYNC.downloadCSV()"
+            class="min-h-[44px] rounded-xl border text-xs font-bold px-3 transition-transform active:scale-95"
+            style="background-color: var(--bg-input); border-color: var(--border-main);"
+          >Export CSV (14 Col)</button>
+          <button
+            type="button"
+            onclick="SYNC.copyTSV()"
+            class="min-h-[44px] rounded-xl border text-xs font-bold px-3 transition-transform active:scale-95"
+            style="background-color: var(--bg-input); border-color: var(--border-main);"
+          >Copy TSV for Sheets</button>
+          <button
+            type="button"
+            onclick="SYNC.exportJSON()"
+            class="min-h-[44px] rounded-xl border text-xs font-bold px-3 transition-transform active:scale-95 theme-pill-active"
+          >Export JSON Backup</button>
+          <label
+            for="importJsonFileInput"
+            class="min-h-[44px] rounded-xl border text-xs font-bold px-3 flex items-center justify-center cursor-pointer transition-transform active:scale-95 theme-pill-active"
+          >
+            Import JSON Backup
+            <input id="importJsonFileInput" type="file" accept="application/json,.json" class="hidden" onchange="SYNC.importJSON(event)" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button
+            type="button"
+            onclick="promptClearDraft()"
+            class="min-h-[42px] rounded-xl border border-amber-500/35 bg-amber-500/10 text-amber-500 text-xs font-bold transition-transform active:scale-95"
+          >Clear Today's Draft</button>
+          <button
+            type="button"
+            onclick="promptClearAllHistory()"
+            class="min-h-[42px] rounded-xl border border-rose-500/35 bg-rose-500/10 text-rose-500 text-xs font-bold transition-transform active:scale-95"
+          >Delete All History</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== STICKY BOTTOM NAVIGATION (4 TABS) ==================== -->
+    <nav
+      aria-label="Main Navigation"
+      class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 backdrop-blur-md border-t px-2 pt-1.5 safe-bottom grid grid-cols-4 gap-1"
+      style="background-color: var(--nav-bg); border-color: var(--border-main);"
+    >
+      <button id="navLog" type="button" onclick="switchTab('log')" class="min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+        <span>Log</span>
+      </button>
+      <button id="navHistory" type="button" onclick="switchTab('history')" class="min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-all relative">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+        <span>History</span>
+      </button>
+      <button id="navProgram" type="button" onclick="switchTab('program')" class="min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7" /></svg>
+        <span>Program</span>
+      </button>
+      <button id="navSettings" type="button" onclick="switchTab('settings')" class="min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-all relative">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+        <span>Settings</span>
+        <span id="navSyncDot" class="hidden absolute top-2 right-5 w-2 h-2 rounded-full bg-emerald-500"></span>
+      </button>
+    </nav>
+
+    <!-- ==================== MODAL: QUICK ADD EXTRA EXERCISE (LOG TAB) ==================== -->
+    <div id="quickAddModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="theme-card border-t sm:border w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-4 max-h-[85vh] flex flex-col shadow-2xl">
+        <div class="flex items-center justify-between pb-3 border-b" style="border-color: var(--border-main);">
+          <h3 class="text-sm font-extrabold">Add Extra Exercise (Today)</h3>
+          <button type="button" onclick="closeQuickAddModal()" class="w-9 h-9 rounded-xl flex items-center justify-center border" style="background-color: var(--bg-input); border-color: var(--border-main);">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl my-3 border" style="background-color: var(--bg-input); border-color: var(--border-main);">
+          <button id="qaTabProgram" type="button" onclick="switchQuickAddTab('program')" class="min-h-[38px] rounded-lg text-xs font-bold">From Program</button>
+          <button id="qaTabCustom" type="button" onclick="switchQuickAddTab('custom')" class="min-h-[38px] rounded-lg text-xs font-bold">Custom Exercise</button>
+        </div>
+
+        <div id="qaProgramPane" class="overflow-y-auto space-y-2 pr-1 flex-1"></div>
+
+        <div id="qaCustomPane" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Exercise Name</label>
+            <input id="qaCustomName" type="text" placeholder="e.g., Bulgarian Split Squats" class="theme-input border w-full min-h-[44px] rounded-xl px-3 text-sm font-semibold" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Category</label>
+              <select id="qaCustomCat" class="theme-input border w-full min-h-[44px] rounded-xl px-3 text-xs font-bold">
+                <option value="Primary">Primary</option>
+                <option value="Accessory" selected>Accessory</option>
+                <option value="Core">Core</option>
+                <option value="Optional Extra">Optional Extra</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Target Sets × Reps</label>
+              <input id="qaCustomTarget" type="text" value="3 × 10-12" class="theme-input border w-full min-h-[44px] rounded-xl px-3 text-xs font-semibold" />
+            </div>
+          </div>
+          <button type="button" onclick="addQuickCustomExercise()" class="w-full min-h-[48px] rounded-2xl font-extrabold text-sm theme-btn-accent">Add to Today's Workout</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: ADD / EDIT PROGRAM EXERCISE ==================== -->
+    <div id="programExerciseModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="theme-card border-t sm:border w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-4 max-h-[90vh] overflow-y-auto space-y-3.5 shadow-2xl">
+        <div class="flex items-center justify-between pb-2.5 border-b" style="border-color: var(--border-main);">
+          <h3 id="progExModalTitle" class="text-sm font-extrabold">Add Exercise</h3>
+          <button type="button" onclick="closeProgramExerciseModal()" class="w-9 h-9 rounded-xl flex items-center justify-center border" style="background-color: var(--bg-input); border-color: var(--border-main);">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+
+        <input type="hidden" id="progExEditIndex" value="" />
+        <div class="space-y-3">
+          <div>
+            <label for="progExName" class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Exercise Name *</label>
+            <input id="progExName" type="text" placeholder="e.g., Flat Barbell Bench Press" class="theme-input border w-full min-h-[44px] rounded-xl px-3 text-sm font-semibold" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="progExCategory" class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Category</label>
+              <select id="progExCategory" class="theme-input border w-full min-h-[44px] rounded-xl px-3 text-xs font-bold">
+                <option value="Primary">Primary</option>
+                <option value="Accessory">Accessory</option>
+                <option value="Core">Core</option>
+                <option value="Optional Extra">Optional Extra</option>
+              </select>
+            </div>
+            <div>
+              <label for="progExTarget" class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Target Sets × Reps</label>
+              <input id="progExTarget" type="text" placeholder="3 × 8-12" class="theme-input border w-full min-h-[44px] rounded-xl px-3 text-xs font-semibold" />
+            </div>
+          </div>
+          <div>
+            <label for="progExMuscles" class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Muscles Hit</label>
+            <input id="progExMuscles" type="text" placeholder="e.g., Chest, Triceps, Front Delts" class="theme-input border w-full min-h-[44px] rounded-xl px-3 text-xs font-semibold" />
+          </div>
+          <div>
+            <label for="progExCues" class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Form Cues</label>
+            <textarea id="progExCues" rows="2" placeholder="e.g., Retract shoulder blades; controlled eccentric." class="theme-input border w-full rounded-xl p-3 text-xs"></textarea>
+          </div>
+          <button type="button" onclick="saveProgramExercise()" class="w-full min-h-[48px] rounded-2xl font-extrabold text-sm theme-btn-accent">Save Exercise</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: ADD NEW WORKOUT DAY ==================== -->
+    <div id="addDayModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="theme-card border w-full max-w-[380px] rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold">New Workout Day</h3>
+          <button type="button" onclick="closeAddDayModal()" class="w-8 h-8 rounded-xl flex items-center justify-center border" style="background-color: var(--bg-input); border-color: var(--border-main);">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+        <div>
+          <label for="newDayNameInput" class="block text-xs font-bold mb-1.5" style="color: var(--text-secondary);">Day Name</label>
+          <input id="newDayNameInput" type="text" maxlength="24" placeholder="e.g., Upper Body, Arm Day, Full Body" class="theme-input border w-full min-h-[44px] rounded-xl px-3 text-sm font-semibold" />
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeAddDayModal()" class="flex-1 min-h-[44px] rounded-xl border text-xs font-bold" style="background-color: var(--bg-input); border-color: var(--border-main);">Cancel</button>
+          <button type="button" onclick="createNewWorkoutDay()" class="flex-1 min-h-[44px] rounded-xl text-xs font-extrabold theme-btn-accent">Create Day</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: CUSTOM CONFIRMATION / SUMMARY DIALOG ==================== -->
+    <div id="customDialogModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="theme-card border w-full max-w-[380px] rounded-3xl p-5 shadow-2xl space-y-4">
+        <div id="dialogIconWrap" class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center"></div>
+        <div class="text-center space-y-1.5">
+          <h3 id="dialogTitle" class="text-base font-extrabold"></h3>
+          <div id="dialogMessage" class="text-xs leading-relaxed" style="color: var(--text-secondary);"></div>
+        </div>
+        <div id="dialogActions" class="flex gap-2 pt-1"></div>
+      </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION STACK ==================== -->
+    <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-[440px] pointer-events-none flex flex-col gap-2 items-center"></div>
+
+  </div>
+
+  <!-- ========================================================================
+       APPLICATION JAVASCRIPT — MODULAR SECTIONS FOR EASY EDITING IN CURSOR
+       Sections: DEFAULT_PROGRAM | THEMES | STATE | STORAGE | CALC | RENDER | TIMER | SYNC | INIT
+       ======================================================================== -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script>
+    /* =========================================================================
+       1. DEFAULT_PROGRAM — Pre-loaded Push / Pull / Leg Routines
+       ========================================================================= */
+    const DEFAULT_PROGRAM = {
+      'Push Day': [
+        {
+          name: 'Incline Dumbbell Press',
+          category: 'Primary',
+          target: '3 × 8-12',
+          muscles: 'Upper Chest, Front Delts, Triceps',
+          cues: 'Set bench 30-45 deg; lower dumbbells with control; keep shoulder blades retracted.'
+        },
+        {
+          name: 'Overhead Shoulder Press',
+          category: 'Primary',
+          target: '3 × 8-10',
+          muscles: 'Front & Side Delts, Triceps',
+          cues: 'Brace core and glutes; press weights overhead without excessive lower-back arch.'
+        },
+        {
+          name: 'Single-Arm Cable Flys',
+          category: 'Accessory',
+          target: '3 × 10-12 / side',
+          muscles: 'Chest (Pectorals)',
+          cues: 'Maintain slight elbow bend; sweep arm across midline and squeeze chest at peak.'
+        },
+        {
+          name: 'Lateral Raises',
+          category: 'Accessory',
+          target: '3 × 12-15',
+          muscles: 'Side Delts',
+          cues: 'Lead with elbows to shoulder height; control the descent without swinging torso.'
+        },
+        {
+          name: 'Cable Tricep Pushdowns',
+          category: 'Accessory',
+          target: '3 × 10-12',
+          muscles: 'Triceps (Lateral & Medial Head)',
+          cues: 'Pin elbows to sides; extend fully at bottom and control return to 90 deg.'
+        },
+        {
+          name: 'Overhead Cable Tricep Extensions',
+          category: 'Accessory',
+          target: '3 × 10-12',
+          muscles: 'Triceps (Long Head)',
+          cues: 'Keep elbows tucked and fixed overhead; full stretch behind head each rep.'
+        }
+      ],
+      'Pull Day': [
+        {
+          name: 'Pull-Ups or Lat Pulldowns',
+          category: 'Primary',
+          target: '3 × 6-10',
+          muscles: 'Lats, Upper Back, Biceps',
+          cues: 'Full stretch at top; drive elbows down toward hips without swinging.'
+        },
+        {
+          name: 'Seated Cable Row',
+          category: 'Primary',
+          target: '3 × 8-12',
+          muscles: 'Mid-Back, Rhomboids, Lats',
+          cues: 'Keep chest tall; pull handle to lower ribs and squeeze shoulder blades.'
+        },
+        {
+          name: 'Single-Arm Dumbbell Row',
+          category: 'Accessory',
+          target: '3 × 8-12 / side',
+          muscles: 'Lats, Rear Delts, Core',
+          cues: 'Brace torso flat; pull dumbbell toward hip pocket with controlled tempo.'
+        },
+        {
+          name: 'Face Pulls',
+          category: 'Accessory',
+          target: '3 × 12-15',
+          muscles: 'Rear Delts, Rotator Cuff, Traps',
+          cues: 'Pull rope to forehead/eyes with thumbs back; external rotation at peak.'
+        },
+        {
+          name: 'Incline Seated Dumbbell Curls',
+          category: 'Accessory',
+          target: '3 × 10-12',
+          muscles: 'Biceps (Long Head)',
+          cues: 'Set bench 45-60 deg; keep elbows pinned back for full stretch at bottom.'
+        },
+        {
+          name: 'Dumbbell Hammer Curls',
+          category: 'Optional Extra',
+          target: '2-3 × 10-12',
+          muscles: 'Brachialis, Forearms, Biceps',
+          cues: 'Neutral grip (palms facing); control the eccentric without torso sway.'
+        }
+      ],
+      'Leg Day': [
+        {
+          name: 'Leg Press',
+          category: 'Primary',
+          target: '3 × 8-12',
+          muscles: 'Quads, Glutes',
+          cues: 'Feet shoulder-width; stop before lower back rounds; avoid full lockout at the top.'
+        },
+        {
+          name: 'Leg Curls or Glute Bridges',
+          category: 'Primary',
+          target: '3 × 10-12',
+          muscles: 'Hamstrings, Glutes',
+          cues: 'Control the negative; keep hips neutral and squeeze at peak contraction.'
+        },
+        {
+          name: 'Seated Leg Extensions',
+          category: 'Accessory',
+          target: '3 × 10-15',
+          muscles: 'Quadriceps',
+          cues: 'Smooth controlled reps; adjust pad above ankles; pause briefly at top.'
+        },
+        {
+          name: 'Standing Calf Raises',
+          category: 'Accessory',
+          target: '3 × 12-15',
+          muscles: 'Gastrocnemius, Soleus',
+          cues: 'Full stretch at bottom for 1-2s; drive high onto balls of feet without bounce.'
+        },
+        {
+          name: 'Hanging Leg Raises',
+          category: 'Core',
+          target: '3 × 10-15',
+          muscles: 'Lower Abs, Hip Flexors',
+          cues: 'Curl pelvis up toward ribs; avoid swinging by controlling the descent.'
+        },
+        {
+          name: 'Pallof Press',
+          category: 'Optional Extra',
+          target: '2-3 × 10-12 / side',
+          muscles: 'Obliques, Deep Core',
+          cues: 'Press cable straight out from chest; resist rotation and keep ribs stacked.'
+        }
+      ]
+    };
+
+    const EFFORT_CHIPS = ['Easy', 'Moderate', 'Hard', 'Max'];
+
+    /* =========================================================================
+       2. THEMES — 8 Curated Accent Swatches + Dark/Light Surface Mode
+       ========================================================================= */
+    const THEMES = {
+      cobalt:  { name: 'Cobalt Blue', hex: '#3b82f6', hover: '#2563eb', fg: '#ffffff', rgb: '59, 130, 246' },
+      emerald: { name: 'Emerald',     hex: '#10b981', hover: '#059669', fg: '#052e16', rgb: '16, 185, 129' },
+      crimson: { name: 'Crimson',     hex: '#ef4444', hover: '#dc2626', fg: '#ffffff', rgb: '239, 68, 68' },
+      violet:  { name: 'Violet',      hex: '#8b5cf6', hover: '#7c3aed', fg: '#ffffff', rgb: '139, 92, 246' },
+      amber:   { name: 'Amber Gold',  hex: '#f59e0b', hover: '#d97706', fg: '#1c1917', rgb: '245, 158, 11' },
+      cyan:    { name: 'Cyan',        hex: '#06b6d4', hover: '#0891b2', fg: '#083344', rgb: '6, 182, 212' },
+      rose:    { name: 'Rose',        hex: '#ec4899', hover: '#db2777', fg: '#ffffff', rgb: '236, 72, 153' },
+      slate:   { name: 'Slate Mono',  hex: '#94a3b8', hover: '#64748b', fg: '#0f172a', rgb: '148, 163, 184' }
+    };
+
+    function applyThemeToDOM() {
+      const accentKey = THEMES[STATE.settings.accent] ? STATE.settings.accent : 'cobalt';
+      const theme = THEMES[accentKey];
+      const mode = STATE.settings.surfaceMode === 'light' ? 'light' : 'dark';
+      const root = document.documentElement;
+
+      root.setAttribute('data-mode', mode);
+      root.style.setProperty('--accent', theme.hex);
+      root.style.setProperty('--accent-hover', theme.hover);
+      root.style.setProperty('--accent-fg', theme.fg);
+      root.style.setProperty('--accent-soft', `rgba(${theme.rgb}, ${mode === 'light' ? '0.12' : '0.17'})`);
+      root.style.setProperty('--accent-border', `rgba(${theme.rgb}, ${mode === 'light' ? '0.38' : '0.45'})`);
+      root.style.setProperty('--accent-glow', `rgba(${theme.rgb}, 0.30)`);
+
+      const meta = document.getElementById('metaThemeColor');
+      if (meta) meta.setAttribute('content', mode === 'light' ? '#f8fafc' : '#0b0f19');
+    }
+
+    /* =========================================================================
+       3. STATE — Central Reactive App State
+       ========================================================================= */
+    const STATE = {
+      activeTab: 'log',
+      activeDay: 'Push Day',
+      programSelectedDay: 'Push Day',
+      date: getTodayISO(),
+      program: {},
+      drafts: {},
+      history: [],
+      historyFilter: 'All',
+      settings: {
+        displayName: 'Gym Log',
+        unit: 'kg',            // 'kg' | 'lbs'
+        accent: 'cobalt',      // key from THEMES
+        surfaceMode: 'dark'    // 'dark' | 'light'
+      }
+    };
+
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function getWeightStep() {
+      return STATE.settings.unit === 'lbs' ? 5 : 2.5;
+    }
+
+    /* =========================================================================
+       4. STORAGE — LocalStorage Persistence Layer
+       ========================================================================= */
+    const STORAGE = {
+      prefix: 'gymlog_v2_',
+      silent: false,
+
+      useUser(userId) {
+        this.prefix = userId ? `gymlog_v3_${userId}_` : 'gymlog_v2_';
+      },
+
+      key(name) {
+        return this.prefix + name;
+      },
+
+      loadAll() {
+        try {
+          const p = localStorage.getItem(this.key('program'));
+          STATE.program = p ? JSON.parse(p) : deepClone(DEFAULT_PROGRAM);
+          if (!STATE.program || typeof STATE.program !== 'object' || Object.keys(STATE.program).length === 0) {
+            STATE.program = deepClone(DEFAULT_PROGRAM);
+          }
+
+          const h = localStorage.getItem(this.key('history'));
+          const parsedHistory = h ? JSON.parse(h) : [];
+          STATE.history = Array.isArray(parsedHistory) ? parsedHistory : [];
+
+          const s = localStorage.getItem(this.key('settings'));
+          if (s) {
+            const parsed = JSON.parse(s);
+            if (parsed && typeof parsed === 'object') STATE.settings = Object.assign({}, STATE.settings, parsed);
+          }
+
+          const d = localStorage.getItem(this.key('drafts'));
+          const parsedDrafts = d ? JSON.parse(d) : {};
+          STATE.drafts = parsedDrafts && typeof parsedDrafts === 'object' ? parsedDrafts : {};
+
+          const savedDay = localStorage.getItem(this.key('active_day'));
+          const dayNames = Object.keys(STATE.program);
+          STATE.activeDay = (savedDay && STATE.program[savedDay]) ? savedDay : dayNames[0];
+          STATE.programSelectedDay = STATE.activeDay;
+        } catch (err) {
+          console.error('Storage load error:', err);
+          STATE.program = deepClone(DEFAULT_PROGRAM);
+          STATE.drafts = {};
+          STATE.history = [];
+        }
+        this.ensureAllDraftsExist();
+      },
+
+      ensureAllDraftsExist() {
+        Object.keys(STATE.program).forEach(day => {
+          if (!Array.isArray(STATE.drafts[day])) {
+            STATE.drafts[day] = createFreshDraftForDay(day);
+          }
+        });
+      },
+
+      saveProgram() {
+        try { localStorage.setItem(this.key('program'), JSON.stringify(STATE.program)); } catch (e) {}
+        this.afterWrite();
+      },
+      saveDrafts() {
+        try {
+          localStorage.setItem(this.key('drafts'), JSON.stringify(STATE.drafts));
+          localStorage.setItem(this.key('active_day'), STATE.activeDay);
+        } catch (e) {}
+        this.afterWrite();
+      },
+      saveHistory() {
+        try { localStorage.setItem(this.key('history'), JSON.stringify(STATE.history)); } catch (e) {}
+        this.afterWrite();
+      },
+      saveSettings() {
+        try { localStorage.setItem(this.key('settings'), JSON.stringify(STATE.settings)); } catch (e) {}
+        this.afterWrite();
+      },
+
+      persistAll() {
+        this.silent = true;
+        this.saveProgram();
+        this.saveDrafts();
+        this.saveHistory();
+        this.saveSettings();
+        this.silent = false;
+      },
+
+      afterWrite() {
+        if (this.silent) return;
+        if (typeof CLOUD !== 'undefined' && CLOUD.schedulePush) CLOUD.schedulePush();
+      }
+    };
+
+    function createFreshDraftForDay(day) {
+      const list = STATE.program[day] || [];
+      return list.map((ex, idx) => makeDraftItem(ex, idx, false));
+    }
+
+    function makeDraftItem(ex, idx, isExtra = false) {
+      return {
+        uid: `ex_${idx}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: ex.name,
+        category: ex.category || 'Accessory',
+        target: ex.target || '3 × 10-12',
+        muscles: ex.muscles || '',
+        cues: ex.cues || '',
+        isExtra,
+        included: true,
+        cuesOpen: false,
+        showS4: false,
+        same: false,
+        wt: '',
+        s1: '',
+        s2: '',
+        s3: '',
+        s4: '',
+        effort: '',
+        notes: ''
+      };
+    }
+
+    /** Re-syncs a day's draft list when edited in the Program tab, keeping unsaved numbers */
+    function syncDraftWithProgram(day) {
+      const oldDraft = STATE.drafts[day] || [];
+      const byName = new Map();
+      oldDraft.forEach(item => byName.set(item.name.toLowerCase(), item));
+
+      const extras = oldDraft.filter(item => item.isExtra);
+      const updated = (STATE.program[day] || []).map((ex, idx) => {
+        const prev = byName.get(ex.name.toLowerCase());
+        if (prev) {
+          return Object.assign({}, prev, {
+            name: ex.name,
+            category: ex.category,
+            target: ex.target,
+            muscles: ex.muscles,
+            cues: ex.cues,
+            isExtra: false
+          });
+        }
+        return makeDraftItem(ex, idx, false);
+      });
+
+      STATE.drafts[day] = [...updated, ...extras];
+      STORAGE.saveDrafts();
+    }
+
+    /* =========================================================================
+       5. CALC — Volume, Epley Est. 1RM, History & PR Detection
+       ========================================================================= */
+    const CALC = {
+      num(val) {
+        if (val === '' || val === null || val === undefined) return 0;
+        const n = parseFloat(val);
+        return Number.isFinite(n) && n >= 0 ? n : 0;
+      },
+
+      volume(wt, s1, s2, s3, s4 = 0) {
+        const w = this.num(wt);
+        const totalReps = this.num(s1) + this.num(s2) + this.num(s3) + this.num(s4);
+        return Math.round(w * totalReps * 100) / 100;
+      },
+
+      est1RM(wt, s1, s2, s3, s4 = 0) {
+        const w = this.num(wt);
+        const maxRep = Math.max(this.num(s1), this.num(s2), this.num(s3), this.num(s4));
+        if (w <= 0 || maxRep <= 0) return 0;
+        // Epley Formula: Weight * (1 + reps / 30)
+        return Math.round(w * (1 + maxRep / 30) * 10) / 10;
+      },
+
+      isFilled(entry) {
+        if (!entry.included) return false;
+        return (this.num(entry.s1) + this.num(entry.s2) + this.num(entry.s3) + this.num(entry.s4)) > 0;
+      },
+
+      getExerciseLogs(exerciseName) {
+        return STATE.history
+          .filter(r => r.exercise.toLowerCase() === exerciseName.toLowerCase())
+          .sort((a, b) => {
+            if (b.date !== a.date) return b.date.localeCompare(a.date);
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          });
+      },
+
+      getLastLog(exerciseName) {
+        const logs = this.getExerciseLogs(exerciseName);
+        return logs.length > 0 ? logs[0] : null;
+      },
+
+      getBestStats(exerciseName) {
+        const logs = this.getExerciseLogs(exerciseName);
+        if (logs.length === 0) return null;
+        let maxWt = 0, max1RM = 0, maxVol = 0, maxReps = 0;
+        logs.forEach(r => {
+          const w = this.num(r.wt);
+          const rm = this.num(r.est1rm) || this.est1RM(r.wt, r.s1, r.s2, r.s3);
+          const v = this.num(r.volume);
+          const tr = this.num(r.s1) + this.num(r.s2) + this.num(r.s3);
+          if (w > maxWt) maxWt = w;
+          if (rm > max1RM) max1RM = rm;
+          if (v > maxVol) maxVol = v;
+          if (tr > maxReps) maxReps = tr;
+        });
+        return { maxWt, max1RM, maxVol, maxReps };
+      },
+
+      /** Beats previous best weight OR Est. 1RM (requires at least 1 prior session) */
+      isPR(entry) {
+        if (!this.isFilled(entry)) return false;
+        const best = this.getBestStats(entry.name);
+        if (!best) return false;
+
+        const w = this.num(entry.wt);
+        const rm = this.est1RM(entry.wt, entry.s1, entry.s2, entry.s3, entry.showS4 ? entry.s4 : 0);
+        const tr = this.num(entry.s1) + this.num(entry.s2) + this.num(entry.s3) + (entry.showS4 ? this.num(entry.s4) : 0);
+
+        if (best.maxWt > 0 && w > best.maxWt) return true;
+        if (best.max1RM > 0 && rm > best.max1RM) return true;
+        if (best.maxWt === 0 && w === 0 && tr > best.maxReps) return true;
+        return false;
+      },
+
+      formatLastTime(prev) {
+        if (!prev) return '';
+        const unit = STATE.settings.unit;
+        const wtStr = this.num(prev.wt) > 0 ? `${prev.wt}${unit}` : 'BW';
+        return `${wtStr} × ${prev.s1 ?? 0}/${prev.s2 ?? 0}/${prev.s3 ?? 0}`;
+      }
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return '';
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${months[parseInt(parts[1], 10) - 1] || parts[1]} ${parseInt(parts[2], 10)}`;
+    }
+
+    function getCategoryBadgeStyle(category) {
+      switch (category) {
+        case 'Primary':        return 'background-color: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);';
+        case 'Accessory':      return 'background-color: rgba(14, 165, 233, 0.14); border-color: rgba(14, 165, 233, 0.35); color: #38bdf8;';
+        case 'Core':           return 'background-color: rgba(168, 85, 247, 0.14); border-color: rgba(168, 85, 247, 0.35); color: #c084fc;';
+        case 'Optional Extra': return 'background-color: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.35); color: #f59e0b;';
+        default:               return 'background-color: var(--bg-subtle); border-color: var(--border-main); color: var(--text-muted);';
+      }
+    }
+
+    /* =========================================================================
+       6. RENDER — View Rendering & Smooth DOM Updates
+       ========================================================================= */
+    const RENDER = {
+      all() {
+        applyThemeToDOM();
+        this.header();
+        this.nav();
+        this.daySelector();
+        this.exerciseCards();
+        if (STATE.activeTab === 'history') this.history();
+        if (STATE.activeTab === 'program') this.program();
+        if (STATE.activeTab === 'settings') this.settings();
+      },
+
+      header() {
+        document.getElementById('headerBrandTitle').textContent = STATE.settings.displayName || 'Gym Log';
+        const entries = STATE.drafts[STATE.activeDay] || [];
+        const included = entries.filter(e => e.included);
+        const filled = included.filter(e => CALC.isFilled(e));
+        const unit = STATE.settings.unit;
+        const vol = filled.reduce((sum, e) => sum + CALC.volume(e.wt, e.s1, e.s2, e.s3, e.showS4 ? e.s4 : 0), 0);
+
+        document.getElementById('statCompleted').textContent = `${filled.length}/${included.length} done`;
+        document.getElementById('statVolume').textContent = `${Math.round(vol).toLocaleString()} ${unit}`;
+
+        const submitBtn = document.getElementById('submitWorkoutBtn');
+        const submitLbl = document.getElementById('submitBtnLabel');
+        submitLbl.textContent = `Submit Workout (${filled.length} exercise${filled.length === 1 ? '' : 's'})`;
+        submitBtn.style.opacity = filled.length === 0 ? '0.6' : '1';
+      },
+
+      nav() {
+        const tabs = ['log', 'history', 'program', 'settings'];
+        const ids = { log: 'navLog', history: 'navHistory', program: 'navProgram', settings: 'navSettings' };
+        tabs.forEach(t => {
+          const btn = document.getElementById(ids[t]);
+          if (t === STATE.activeTab) {
+            btn.style.color = 'var(--accent)';
+            btn.style.backgroundColor = 'var(--accent-soft)';
+          } else {
+            btn.style.color = 'var(--text-muted)';
+            btn.style.backgroundColor = 'transparent';
+          }
+        });
+      },
+
+      daySelector() {
+        const bar = document.getElementById('daySelectorBar');
+        const days = Object.keys(STATE.program);
+        const useGrid = days.length <= 3;
+
+        bar.className = useGrid
+          ? `grid grid-cols-${days.length} gap-2`
+          : 'flex gap-2 overflow-x-auto no-scrollbar pb-1';
+
+        bar.innerHTML = days.map(day => {
+          const active = day === STATE.activeDay;
+          const count = (STATE.program[day] || []).length;
+          return `
+            <button
+              type="button"
+              onclick="selectDay('${escapeHtml(day).replace(/'/g, "\\'")}')"
+              class="${useGrid ? 'w-full' : 'min-w-[116px] shrink-0'} min-h-[54px] rounded-2xl border px-3 py-2 flex flex-col items-center justify-center transition-all active:scale-[0.98]"
+              style="${active
+                ? 'background-color: var(--accent-soft); border-color: var(--accent); color: var(--accent); box-shadow: 0 6px 18px -6px var(--accent-glow);'
+                : 'background-color: var(--bg-card); border-color: var(--border-main); color: var(--text-secondary);'
+              }"
+            >
+              <span class="text-xs font-extrabold leading-tight truncate max-w-full">${escapeHtml(day)}</span>
+              <span class="text-[10px] font-semibold mt-0.5 opacity-75">${count} exercise${count === 1 ? '' : 's'}</span>
+            </button>
+          `;
+        }).join('');
+      },
+
+      exerciseCards() {
+        const listEl = document.getElementById('exerciseCardsList');
+        const entries = STATE.drafts[STATE.activeDay] || [];
+
+        let withHistory = 0;
+        entries.forEach(e => { if (e.included && CALC.getLastLog(e.name)) withHistory++; });
+        const subEl = document.getElementById('sameAllSubtitle');
+        subEl.textContent = withHistory > 0
+          ? `${withHistory} exercise${withHistory === 1 ? '' : 's'} ready from your last session`
+          : `No previous log for ${STATE.activeDay} yet`;
+
+        if (entries.length === 0) {
+          listEl.innerHTML = `
+            <div class="theme-card border rounded-2xl p-6 text-center space-y-2">
+              <div class="text-sm font-bold">No exercises in ${escapeHtml(STATE.activeDay)}</div>
+              <p class="text-xs" style="color: var(--text-muted);">Tap the <strong>Program</strong> tab to add exercises to this day, or add a one-off below.</p>
+            </div>
+          `;
+          this.header();
+          return;
+        }
+
+        listEl.innerHTML = entries.map((entry, idx) => this.buildExerciseCardHTML(entry, idx)).join('');
+        this.header();
+      },
+
+      buildExerciseCardHTML(entry, idx) {
+        const prev = CALC.getLastLog(entry.name);
+        const unit = STATE.settings.unit;
+        const step = getWeightStep();
+        const s4Val = entry.showS4 ? entry.s4 : 0;
+        const vol = CALC.volume(entry.wt, entry.s1, entry.s2, entry.s3, s4Val);
+        const est1rm = CALC.est1RM(entry.wt, entry.s1, entry.s2, entry.s3, s4Val);
+        const isPR = CALC.isPR(entry);
+        const filled = CALC.isFilled(entry);
+
+        if (!entry.included) {
+          return `
+            <article id="card_${entry.uid}" class="theme-card border rounded-2xl px-3.5 py-3 flex items-center justify-between gap-2 opacity-60">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <button type="button" onclick="toggleInclude(${idx})" aria-label="Include exercise" class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0" style="background-color: var(--bg-input); border-color: var(--border-strong); color: var(--text-muted);">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+                </button>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold line-through truncate" style="color: var(--text-muted);">${escapeHtml(entry.name)}</div>
+                  <div class="text-[10px]" style="color: var(--text-muted);">Skipped • Tap + to include</div>
+                </div>
+              </div>
+              ${entry.isExtra
+                ? `<button type="button" onclick="removeExtraExercise(${idx})" class="text-[11px] font-bold text-rose-500 px-2 py-1">Remove</button>`
+                : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0" style="${getCategoryBadgeStyle(entry.category)}">${escapeHtml(entry.category)}</span>`
+              }
+            </article>
+          `;
+        }
+
+        return `
+          <article id="card_${entry.uid}" class="theme-card border rounded-2xl p-3.5 space-y-3 transition-all shadow-sm" style="${filled ? 'border-color: var(--accent-border);' : ''}">
+
+            <!-- 1. Card Header -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <button
+                  type="button"
+                  onclick="toggleInclude(${idx})"
+                  title="Skip or include exercise"
+                  class="w-10 h-10 mt-0.5 rounded-xl border flex items-center justify-center shrink-0 transition-all active:scale-95 ${filled ? 'theme-btn-accent border-transparent' : ''}"
+                  style="${filled ? '' : 'background-color: var(--bg-input); border-color: var(--border-strong); color: var(--accent);'}"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                </button>
+                <div class="min-w-0">
+                  <h3 class="text-sm font-extrabold leading-snug">${escapeHtml(entry.name)}</h3>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border" style="${getCategoryBadgeStyle(entry.category)}">${escapeHtml(entry.category)}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border" style="background-color: var(--bg-subtle); border-color: var(--border-main); color: var(--text-secondary);">${escapeHtml(entry.target)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onclick="toggleCues(${idx})"
+                  class="min-h-[34px] px-2.5 rounded-xl text-[11px] font-bold border flex items-center gap-1 transition-all active:scale-95 ${entry.cuesOpen ? 'theme-pill-active' : ''}"
+                  style="${entry.cuesOpen ? '' : 'background-color: var(--bg-input); border-color: var(--border-main); color: var(--text-muted);'}"
+                >
+                  <span>Cues</span>
+                  <svg class="w-3 h-3 transition-transform ${entry.cuesOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                </button>
+                ${entry.isExtra ? `
+                  <button type="button" onclick="removeExtraExercise(${idx})" title="Remove extra" class="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- 2. Collapsible Form Cues & Muscles Hit -->
+            ${entry.cuesOpen ? `
+              <div class="rounded-xl border p-2.5 space-y-1.5 text-xs" style="background-color: var(--bg-input); border-color: var(--border-main);">
+                ${entry.muscles ? `
+                  <div class="flex items-start gap-1.5">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider shrink-0 mt-0.5" style="color: var(--accent);">Muscles:</span>
+                    <span class="font-medium" style="color: var(--text-primary);">${escapeHtml(entry.muscles)}</span>
+                  </div>
+                ` : ''}
+                ${entry.cues ? `
+                  <div class="flex items-start gap-1.5">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-500 shrink-0 mt-0.5">Form:</span>
+                    <span class="leading-relaxed" style="color: var(--text-secondary);">${escapeHtml(entry.cues)}</span>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            <!-- 3. Last Time Banner + Per-Exercise Quick Actions -->
+            ${prev ? `
+              <div class="rounded-xl border px-2.5 py-2 flex flex-wrap items-center justify-between gap-2" style="background-color: var(--bg-input); border-color: var(--border-main);">
+                <div class="text-[11px]">
+                  <span class="font-semibold" style="color: var(--text-muted);">Last (${formatShortDate(prev.date)}):</span>
+                  <span class="font-extrabold ml-1">${escapeHtml(CALC.formatLastTime(prev))}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onclick="applySameAsLastOne(${idx})"
+                    class="min-h-[34px] px-2.5 rounded-lg text-[11px] font-bold border transition-transform active:scale-95 ${entry.same ? 'theme-btn-accent border-transparent' : 'theme-pill-active'}"
+                  >${entry.same ? '✓ Same' : 'Same as Last'}</button>
+                  <button
+                    type="button"
+                    onclick="applyOverloadBump(${idx}, ${step})"
+                    class="min-h-[34px] px-2.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-500 text-[11px] font-extrabold transition-transform active:scale-95"
+                  >+${step}${unit}</button>
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- 4. Weight Input + Steppers -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Weight (${unit})</span>
+                <div class="flex items-center gap-1.5 flex-1 max-w-[240px]">
+                  <button
+                    type="button"
+                    onclick="stepWeight(${idx}, -${step})"
+                    class="w-11 h-11 rounded-xl border font-extrabold text-xs flex items-center justify-center shrink-0 active:scale-95"
+                    style="background-color: var(--bg-input); border-color: var(--border-strong); color: var(--text-secondary);"
+                  >-${step}</button>
+                  <input
+                    id="wt_${entry.uid}"
+                    type="number"
+                    inputmode="decimal"
+                    step="0.5"
+                    min="0"
+                    placeholder="0"
+                    value="${escapeHtml(entry.wt)}"
+                    oninput="handleNumericInput(${idx}, 'wt', this.value)"
+                    class="theme-input border w-full h-11 rounded-xl text-center text-base font-extrabold"
+                  />
+                  <button
+                    type="button"
+                    onclick="stepWeight(${idx}, ${step})"
+                    class="w-11 h-11 rounded-xl border font-extrabold text-xs flex items-center justify-center shrink-0 active:scale-95"
+                    style="background-color: var(--bg-input); border-color: var(--border-strong); color: var(--accent);"
+                  >+${step}</button>
+                </div>
+              </div>
+
+              <!-- Sets Grid (S1, S2, S3 + Optional S4 + S1->All) -->
+              <div class="grid ${entry.showS4 ? 'grid-cols-5' : 'grid-cols-4'} gap-1.5 items-end">
+                <div>
+                  <label for="s1_${entry.uid}" class="block text-[10px] font-bold text-center mb-1" style="color: var(--text-muted);">Set 1</label>
+                  <input id="s1_${entry.uid}" type="number" inputmode="numeric" min="0" placeholder="0" value="${escapeHtml(entry.s1)}" oninput="handleNumericInput(${idx}, 's1', this.value)" class="theme-input border w-full h-11 rounded-xl text-center text-base font-extrabold" />
+                </div>
+                <div>
+                  <label for="s2_${entry.uid}" class="block text-[10px] font-bold text-center mb-1" style="color: var(--text-muted);">Set 2</label>
+                  <input id="s2_${entry.uid}" type="number" inputmode="numeric" min="0" placeholder="0" value="${escapeHtml(entry.s2)}" oninput="handleNumericInput(${idx}, 's2', this.value)" class="theme-input border w-full h-11 rounded-xl text-center text-base font-extrabold" />
+                </div>
+                <div>
+                  <label for="s3_${entry.uid}" class="block text-[10px] font-bold text-center mb-1" style="color: var(--text-muted);">Set 3</label>
+                  <input id="s3_${entry.uid}" type="number" inputmode="numeric" min="0" placeholder="0" value="${escapeHtml(entry.s3)}" oninput="handleNumericInput(${idx}, 's3', this.value)" class="theme-input border w-full h-11 rounded-xl text-center text-base font-extrabold" />
+                </div>
+                ${entry.showS4 ? `
+                  <div>
+                    <label for="s4_${entry.uid}" class="block text-[10px] font-bold text-center mb-1" style="color: var(--text-muted);">Set 4</label>
+                    <input id="s4_${entry.uid}" type="number" inputmode="numeric" min="0" placeholder="0" value="${escapeHtml(entry.s4)}" oninput="handleNumericInput(${idx}, 's4', this.value)" class="theme-input border w-full h-11 rounded-xl text-center text-base font-extrabold" />
+                  </div>
+                ` : ''}
+                <div>
+                  <button
+                    type="button"
+                    onclick="copyS1ToAll(${idx})"
+                    class="w-full h-11 rounded-xl border font-extrabold text-[11px] flex items-center justify-center transition-transform active:scale-95 theme-pill-active"
+                  >S1→All</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. Live Metrics Strip (Volume, Est. 1RM, PR Badge, Optional Set 4 Toggle) -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t text-[11px]" style="border-color: var(--border-main);">
+              <div class="flex items-center gap-3">
+                <div>
+                  <span class="font-semibold" style="color: var(--text-muted);">Vol:</span>
+                  <span id="metricVol_${entry.uid}" class="font-extrabold ml-0.5">${vol.toLocaleString()} ${unit}</span>
+                </div>
+                <div>
+                  <span class="font-semibold" style="color: var(--text-muted);">1RM:</span>
+                  <span id="metric1RM_${entry.uid}" class="font-extrabold ml-0.5">${est1rm > 0 ? est1rm + ' ' + unit : '—'}</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <span id="prBadge_${entry.uid}" class="${isPR ? '' : 'hidden'} px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-emerald-500 font-extrabold text-[10px]">NEW PR!</span>
+                <button
+                  type="button"
+                  onclick="toggleSet4(${idx})"
+                  class="px-2 py-0.5 rounded-lg border text-[10px] font-bold transition-transform active:scale-95"
+                  style="background-color: var(--bg-subtle); border-color: var(--border-main); color: var(--text-muted);"
+                >${entry.showS4 ? '− S4' : '+ S4'}</button>
+              </div>
+            </div>
+
+            <!-- 6. Effort Chips (Easy, Moderate, Hard, Max) & Notes -->
+            <div class="space-y-2">
+              <div class="grid grid-cols-4 gap-1.5">
+                ${EFFORT_CHIPS.map(chip => {
+                  const active = entry.effort === chip;
+                  return `
+                    <button
+                      type="button"
+                      onclick="setEffort(${idx}, '${chip}')"
+                      class="min-h-[34px] rounded-xl border text-[11px] font-bold transition-all active:scale-95 ${active ? 'theme-pill-active' : ''}"
+                      style="${active ? '' : 'background-color: var(--bg-input); border-color: var(--border-main); color: var(--text-muted);'}"
+                    >${chip}</button>
+                  `;
+                }).join('')}
+              </div>
+
+              <input
+                type="text"
+                placeholder="Notes (e.g., slow tempo, felt strong)..."
+                value="${escapeHtml(entry.notes)}"
+                oninput="handleNoteInput(${idx}, this.value)"
+                class="theme-input border w-full min-h-[40px] rounded-xl px-3 text-xs"
+              />
+            </div>
+          </article>
+        `;
+      },
+
+      updateCardMetricsDOM(entry) {
+        const unit = STATE.settings.unit;
+        const s4Val = entry.showS4 ? entry.s4 : 0;
+        const vol = CALC.volume(entry.wt, entry.s1, entry.s2, entry.s3, s4Val);
+        const est1rm = CALC.est1RM(entry.wt, entry.s1, entry.s2, entry.s3, s4Val);
+        const isPR = CALC.isPR(entry);
+        const filled = CALC.isFilled(entry);
+
+        const volEl = document.getElementById(`metricVol_${entry.uid}`);
+        if (volEl) volEl.textContent = `${vol.toLocaleString()} ${unit}`;
+
+        const rmEl = document.getElementById(`metric1RM_${entry.uid}`);
+        if (rmEl) rmEl.textContent = est1rm > 0 ? `${est1rm} ${unit}` : '—';
+
+        const prEl = document.getElementById(`prBadge_${entry.uid}`);
+        if (prEl) prEl.classList.toggle('hidden', !isPR);
+
+        const cardEl = document.getElementById(`card_${entry.uid}`);
+        if (cardEl) cardEl.style.borderColor = filled ? 'var(--accent-border)' : 'var(--border-main)';
+      },
+
+      history() {
+        const unit = STATE.settings.unit;
+        const thisMonth = getTodayISO().slice(0, 7);
+
+        // Summary Stats
+        const sessionSet = new Set(STATE.history.map(r => `${r.date}__${r.type}`));
+        const monthSet = new Set(STATE.history.filter(r => r.month === thisMonth).map(r => `${r.date}__${r.type}`));
+        const totalVol = STATE.history.reduce((s, r) => s + CALC.num(r.volume), 0);
+        const totalPRs = STATE.history.filter(r => r.isPR).length;
+
+        document.getElementById('kpiSessions').textContent = sessionSet.size;
+        document.getElementById('kpiEntriesSub').textContent = `(${STATE.history.length} logs)`;
+        document.getElementById('kpiThisMonth').textContent = monthSet.size;
+        document.getElementById('kpiTotalVol').textContent = totalVol >= 1000
+          ? `${(totalVol / 1000).toFixed(1)}k`
+          : Math.round(totalVol).toLocaleString();
+        document.getElementById('kpiVolLabel').textContent = `Total Volume (${unit})`;
+        document.getElementById('kpiPRCount').textContent = totalPRs;
+
+        // Populate Exercise Progress Lookup Dropdown
+        const select = document.getElementById('progressExerciseSelect');
+        const prevSelected = select.value;
+        const nameSet = new Set();
+        STATE.history.forEach(r => nameSet.add(r.exercise));
+        Object.values(STATE.program).forEach(list => list.forEach(ex => nameSet.add(ex.name)));
+        const allNames = Array.from(nameSet).sort((a, b) => a.localeCompare(b));
+
+        select.innerHTML = allNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+        if (prevSelected && nameSet.has(prevSelected)) {
+          select.value = prevSelected;
+        } else if (STATE.history.length > 0) {
+          select.value = STATE.history[STATE.history.length - 1].exercise;
+        }
+        this.progressLookup();
+
+        // Filter Pills
+        const filterDays = ['All', ...new Set([...Object.keys(STATE.program), ...STATE.history.map(r => r.type)])];
+        const filterBar = document.getElementById('historyFilterBar');
+        filterBar.innerHTML = filterDays.map(day => {
+          const active = STATE.historyFilter === day;
+          return `
+            <button
+              type="button"
+              onclick="setHistoryFilter('${escapeHtml(day).replace(/'/g, "\\'")}')"
+              class="min-h-[36px] px-3 rounded-xl text-xs font-bold border shrink-0 transition-all ${active ? 'theme-btn-accent border-transparent' : 'theme-card'}"
+            >${escapeHtml(day)}</button>
+          `;
+        }).join('');
+
+        // Grouped Sessions List
+        const container = document.getElementById('historySessionsList');
+        const filtered = STATE.historyFilter === 'All'
+          ? STATE.history
+          : STATE.history.filter(r => r.type === STATE.historyFilter);
+
+        const groupsMap = new Map();
+        filtered.forEach(row => {
+          const key = `${row.date}__${row.type}`;
+          if (!groupsMap.has(key)) {
+            groupsMap.set(key, { date: row.date, type: row.type, rows: [], totalVolume: 0 });
+          }
+          const g = groupsMap.get(key);
+          g.rows.push(row);
+          g.totalVolume += CALC.num(row.volume);
+        });
+
+        const groups = Array.from(groupsMap.values()).sort((a, b) => b.date.localeCompare(a.date));
+
+        if (groups.length === 0) {
+          container.innerHTML = `
+            <div class="theme-card border rounded-2xl p-6 text-center space-y-2">
+              <div class="text-sm font-extrabold">No workouts logged yet</div>
+              <p class="text-xs max-w-[280px] mx-auto" style="color: var(--text-muted);">Submit a workout on the Log tab or tap <strong>Load Demo Session</strong> above to test "Same as Last Time" and Progress Lookup right away.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = groups.map(group => `
+          <article class="theme-card border rounded-2xl overflow-hidden shadow-sm">
+            <div class="px-3.5 py-3 border-b flex items-center justify-between gap-2" style="background-color: var(--bg-card-alt); border-color: var(--border-main);">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg border theme-pill-active truncate">${escapeHtml(group.type)}</span>
+                <span class="text-xs font-extrabold">${formatShortDate(group.date)}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs font-extrabold" style="color: var(--accent);">${Math.round(group.totalVolume).toLocaleString()} ${unit}</span>
+                <button
+                  type="button"
+                  onclick="promptDeleteSession('${escapeHtml(group.date)}', '${escapeHtml(group.type).replace(/'/g, "\\'")}')"
+                  title="Delete session"
+                  class="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-500 flex items-center justify-center"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                </button>
+              </div>
+            </div>
+            <div class="divide-y" style="border-color: var(--border-main);">
+              ${group.rows.map(r => `
+                <div class="px-3.5 py-2.5 flex items-start justify-between gap-2" style="border-color: var(--border-main);">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-xs font-bold">${escapeHtml(r.exercise)}</span>
+                      ${r.isPR ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-500 text-[9px] font-extrabold">PR!</span>` : ''}
+                      ${r.same ? `<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold theme-pill-active">Same</span>` : ''}
+                    </div>
+                    ${(r.effort || r.notes) ? `
+                      <div class="text-[11px] mt-0.5 flex flex-wrap gap-1.5" style="color: var(--text-muted);">
+                        ${r.effort ? `<span class="font-semibold" style="color: var(--accent);">${escapeHtml(r.effort)}</span>` : ''}
+                        ${r.notes ? `<span class="italic">"${escapeHtml(r.notes)}"</span>` : ''}
+                      </div>
+                    ` : ''}
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-xs font-extrabold">${CALC.num(r.wt) > 0 ? r.wt + unit : 'BW'} × ${r.s1}/${r.s2}/${r.s3}</div>
+                    <div class="text-[10px]" style="color: var(--text-muted);">${Math.round(CALC.num(r.volume)).toLocaleString()} ${unit}${CALC.num(r.est1rm) > 0 ? ` • 1RM ${r.est1rm}` : ''}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </article>
+        `).join('');
+      },
+
+      progressLookup() {
+        const body = document.getElementById('progressLookupBody');
+        const exName = document.getElementById('progressExerciseSelect').value;
+        const unit = STATE.settings.unit;
+        if (!exName) {
+          body.innerHTML = `<p class="text-xs" style="color: var(--text-muted);">No exercises available yet.</p>`;
+          return;
+        }
+
+        const logs = CALC.getExerciseLogs(exName);
+        if (logs.length === 0) {
+          body.innerHTML = `<p class="text-xs py-2 text-center" style="color: var(--text-muted);">No sessions logged for <strong>${escapeHtml(exName)}</strong> yet.</p>`;
+          return;
+        }
+
+        const current = logs[0];
+        const previous = logs[1] || null;
+        const best = CALC.getBestStats(exName);
+
+        // Compute Change vs Previous (Est 1RM or Weight)
+        let changeHtml = `<span style="color: var(--text-muted);">First log</span>`;
+        if (previous) {
+          const curRM = CALC.num(current.est1rm);
+          const prevRM = CALC.num(previous.est1rm);
+          const diff = Math.round((curRM - prevRM) * 10) / 10;
+          if (diff > 0) changeHtml = `<span class="text-emerald-500 font-extrabold">+${diff} ${unit} 1RM</span>`;
+          else if (diff < 0) changeHtml = `<span class="text-rose-500 font-extrabold">${diff} ${unit} 1RM</span>`;
+          else {
+            const volDiff = Math.round(CALC.num(current.volume) - CALC.num(previous.volume));
+            if (volDiff > 0) changeHtml = `<span class="text-emerald-500 font-extrabold">+${volDiff} ${unit} vol</span>`;
+            else if (volDiff < 0) changeHtml = `<span class="text-rose-500 font-extrabold">${volDiff} ${unit} vol</span>`;
+            else changeHtml = `<span style="color: var(--text-muted);">Matched</span>`;
+          }
+        }
+
+        body.innerHTML = `
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="rounded-xl border p-2.5" style="background-color: var(--bg-input); border-color: var(--border-main);">
+              <div class="text-[10px] font-bold uppercase" style="color: var(--text-muted);">Current (${formatShortDate(current.date)})</div>
+              <div class="font-extrabold mt-0.5">${escapeHtml(CALC.formatLastTime(current))}</div>
+            </div>
+            <div class="rounded-xl border p-2.5" style="background-color: var(--bg-input); border-color: var(--border-main);">
+              <div class="text-[10px] font-bold uppercase" style="color: var(--text-muted);">Previous ${previous ? `(${formatShortDate(previous.date)})` : ''}</div>
+              <div class="font-extrabold mt-0.5">${previous ? escapeHtml(CALC.formatLastTime(previous)) : '—'}</div>
+            </div>
+            <div class="rounded-xl border p-2.5" style="background-color: var(--bg-input); border-color: var(--border-main);">
+              <div class="text-[10px] font-bold uppercase" style="color: var(--text-muted);">Change</div>
+              <div class="mt-0.5">${changeHtml}</div>
+            </div>
+            <div class="rounded-xl border p-2.5" style="background-color: var(--bg-input); border-color: var(--border-main);">
+              <div class="text-[10px] font-bold uppercase" style="color: var(--text-muted);">All-Time PR / Best 1RM</div>
+              <div class="font-extrabold mt-0.5" style="color: var(--accent);">${best.maxWt}${unit} • ${best.max1RM}${unit}</div>
+            </div>
+          </div>
+        `;
+      },
+
+      program() {
+        const days = Object.keys(STATE.program);
+        if (!STATE.program[STATE.programSelectedDay]) STATE.programSelectedDay = days[0];
+        const day = STATE.programSelectedDay;
+        const exercises = STATE.program[day] || [];
+
+        const pillsEl = document.getElementById('programDayPills');
+        pillsEl.innerHTML = days.map(d => {
+          const active = d === day;
+          return `
+            <button
+              type="button"
+              onclick="selectProgramDay('${escapeHtml(d).replace(/'/g, "\\'")}')"
+              class="min-h-[38px] px-3.5 rounded-xl text-xs font-bold border shrink-0 transition-all ${active ? 'theme-btn-accent border-transparent' : ''}"
+              style="${active ? '' : 'background-color: var(--bg-input); border-color: var(--border-main); color: var(--text-secondary);'}"
+            >${escapeHtml(d)}</button>
+          `;
+        }).join('') + `
+          <button
+            type="button"
+            onclick="openAddDayModal()"
+            class="min-h-[38px] px-3 rounded-xl text-xs font-extrabold border border-dashed shrink-0 theme-pill-active"
+          >+ New Day</button>
+        `;
+
+        document.getElementById('programActiveDayTitle').textContent = day;
+        document.getElementById('programDayCountBadge').textContent = `${exercises.length} exercise${exercises.length === 1 ? '' : 's'}`;
+        document.getElementById('deleteProgramDayBtn').classList.toggle('hidden', days.length <= 1);
+
+        const listEl = document.getElementById('programExerciseList');
+        if (exercises.length === 0) {
+          listEl.innerHTML = `
+            <div class="theme-card border rounded-2xl p-6 text-center space-y-2">
+              <div class="text-sm font-bold">No exercises yet</div>
+              <p class="text-xs" style="color: var(--text-muted);">Tap <strong>+ Add Exercise</strong> above to build your ${escapeHtml(day)} routine.</p>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = exercises.map((ex, idx) => `
+          <article class="theme-card border rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-extrabold truncate">${escapeHtml(ex.name)}</div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border" style="${getCategoryBadgeStyle(ex.category)}">${escapeHtml(ex.category)}</span>
+                <span class="text-[10px] font-semibold" style="color: var(--text-muted);">${escapeHtml(ex.target)}</span>
+              </div>
+              ${ex.muscles ? `<div class="text-[10px] mt-1 truncate" style="color: var(--text-muted);">${escapeHtml(ex.muscles)}</div>` : ''}
+            </div>
+
+            <!-- Reorder / Edit / Delete Actions -->
+            <div class="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onclick="moveProgramExercise(${idx}, -1)"
+                ${idx === 0 ? 'disabled' : ''}
+                title="Move up"
+                class="w-9 h-9 rounded-xl border flex items-center justify-center disabled:opacity-30 active:scale-95"
+                style="background-color: var(--bg-input); border-color: var(--border-main);"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" /></svg>
+              </button>
+              <button
+                type="button"
+                onclick="moveProgramExercise(${idx}, 1)"
+                ${idx === exercises.length - 1 ? 'disabled' : ''}
+                title="Move down"
+                class="w-9 h-9 rounded-xl border flex items-center justify-center disabled:opacity-30 active:scale-95"
+                style="background-color: var(--bg-input); border-color: var(--border-main);"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+              </button>
+              <button
+                type="button"
+                onclick="openProgramExerciseModal(${idx})"
+                title="Edit exercise"
+                class="w-9 h-9 rounded-xl border flex items-center justify-center active:scale-95 theme-pill-active"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+              </button>
+              <button
+                type="button"
+                onclick="promptDeleteProgramExercise(${idx})"
+                title="Delete exercise"
+                class="w-9 h-9 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-500 flex items-center justify-center active:scale-95"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+              </button>
+            </div>
+          </article>
+        `).join('');
+      },
+
+      settings() {
+        // Accent Swatch Grid
+        const grid = document.getElementById('accentSwatchGrid');
+        grid.innerHTML = Object.entries(THEMES).map(([key, t]) => {
+          const active = STATE.settings.accent === key;
+          return `
+            <button
+              type="button"
+              onclick="setAccentColor('${key}')"
+              class="min-h-[60px] rounded-2xl border p-2 flex flex-col items-center justify-center gap-1.5 transition-all active:scale-95"
+              style="background-color: var(--bg-input); border-color: ${active ? t.hex : 'var(--border-main)'}; ${active ? `box-shadow: 0 0 0 2px ${t.hex};` : ''}"
+            >
+              <span class="w-6 h-6 rounded-full flex items-center justify-center" style="background-color: ${t.hex}; color: ${t.fg};">
+                ${active ? `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>` : ''}
+              </span>
+              <span class="text-[10px] font-bold leading-none truncate max-w-full">${t.name.split(' ')[0]}</span>
+            </button>
+          `;
+        }).join('');
+
+        // Dark / Light buttons
+        const darkBtn = document.getElementById('modeBtnDark');
+        const lightBtn = document.getElementById('modeBtnLight');
+        const isDark = STATE.settings.surfaceMode !== 'light';
+        darkBtn.className = `min-h-[34px] px-3 rounded-lg text-xs font-extrabold transition-all ${isDark ? 'theme-btn-accent' : ''}`;
+        lightBtn.className = `min-h-[34px] px-3 rounded-lg text-xs font-extrabold transition-all ${!isDark ? 'theme-btn-accent' : ''}`;
+        darkBtn.style.color = isDark ? 'var(--accent-fg)' : 'var(--text-muted)';
+        lightBtn.style.color = !isDark ? 'var(--accent-fg)' : 'var(--text-muted)';
+
+        // Display name & Unit
+        document.getElementById('displayNameInput').value = STATE.settings.displayName || 'Gym Log';
+        const kgBtn = document.getElementById('unitBtnKg');
+        const lbsBtn = document.getElementById('unitBtnLbs');
+        const isKg = STATE.settings.unit !== 'lbs';
+        kgBtn.className = `min-h-[36px] px-3.5 rounded-lg text-xs font-extrabold transition-all ${isKg ? 'theme-btn-accent' : ''}`;
+        lbsBtn.className = `min-h-[36px] px-3.5 rounded-lg text-xs font-extrabold transition-all ${!isKg ? 'theme-btn-accent' : ''}`;
+        kgBtn.style.color = isKg ? 'var(--accent-fg)' : 'var(--text-muted)';
+        lbsBtn.style.color = !isKg ? 'var(--accent-fg)' : 'var(--text-muted)';
+
+        CLOUD.renderSettings();
+      }
+    };
+
+    /* =========================================================================
+       7. TIMER — Rest Countdown with Web Audio Chime & Haptics
+       ========================================================================= */
+    const TIMER = {
+      total: 0,
+      remaining: 0,
+      running: false,
+      paused: false,
+      intervalId: null,
+      audioCtx: null,
+
+      unlockAudio() {
+        try {
+          if (!this.audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) this.audioCtx = new Ctx();
+          }
+          if (this.audioCtx && this.audioCtx.state === 'suspended') this.audioCtx.resume();
+        } catch (e) {}
+      },
+
+      playChime() {
+        try {
+          this.unlockAudio();
+          if (!this.audioCtx) return;
+          const ctx = this.audioCtx;
+          [587.33, 880, 1174.66].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.13);
+            gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.13);
+            gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.13 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.13 + 0.34);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.13);
+            osc.stop(ctx.currentTime + i * 0.13 + 0.36);
+          });
+        } catch (e) {}
+      },
+
+      start(seconds) {
+        this.unlockAudio();
+        clearInterval(this.intervalId);
+        this.total = seconds;
+        this.remaining = seconds;
+        this.running = true;
+        this.paused = false;
+        this.render();
+
+        this.intervalId = setInterval(() => {
+          if (this.paused) return;
+          this.remaining--;
+          this.render();
+          if (this.remaining <= 0) {
+            clearInterval(this.intervalId);
+            this.running = false;
+            this.remaining = 0;
+            this.render();
+            this.playChime();
+            if (navigator.vibrate) { try { navigator.vibrate([200, 100, 200]); } catch (e) {} }
+            showToast('Rest complete — ready for your next set!', 'success');
+          }
+        }, 1000);
+      },
+
+      add(sec) {
+        this.unlockAudio();
+        if (!this.running && this.remaining === 0) {
+          this.start(sec);
+          return;
+        }
+        this.remaining += sec;
+        this.total = Math.max(this.total, this.remaining);
+        this.render();
+      },
+
+      togglePause() {
+        if (!this.running) return;
+        this.paused = !this.paused;
+        this.render();
+      },
+
+      reset() {
+        clearInterval(this.intervalId);
+        this.total = 0;
+        this.remaining = 0;
+        this.running = false;
+        this.paused = false;
+        this.render();
+      },
+
+      render() {
+        const m = String(Math.floor(this.remaining / 60)).padStart(2, '0');
+        const s = String(this.remaining % 60).padStart(2, '0');
+        document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+        const pct = this.total > 0 ? Math.min(100, (this.remaining / this.total) * 100) : 0;
+        document.getElementById('timerProgressBar').style.width = `${pct}%`;
+
+        const pauseBtn = document.getElementById('timerPauseBtn');
+        pauseBtn.classList.toggle('hidden', !this.running);
+        pauseBtn.textContent = this.paused ? 'Resume' : 'Pause';
+      }
+    };
+
+    /* =========================================================================
+       8. CLOUD — Supabase auth + per-person save
+       ========================================================================= */
+    const CLOUD = {
+      client: null,
+      user: null,
+      configured: false,
+      configError: '',
+      status: 'local',
+      ready: true,
+      dirty: false,
+      remoteUpdatedAt: null,
+      entered: false,
+      timer: null,
+      pushPromise: null,
+      pendingDisplayName: '',
+
+      init() {
+        const cfg = window.GYMLOG_CONFIG || {};
+        const url = String(cfg.url || '').trim();
+        const anonKey = String(cfg.anonKey || '').trim();
+        const placeholder = !url || !anonKey || /YOUR_|paste-your|your-anon/i.test(url + anonKey);
+        if (placeholder) {
+          this.configured = false;
+          this.configError = '';
+          return;
+        }
+        if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+          this.configured = false;
+          this.configError = 'The Supabase library did not load. Check your connection and refresh.';
+          return;
+        }
+        try {
+          this.client = window.supabase.createClient(url, anonKey, {
+            auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+          });
+          this.configured = true;
+        } catch (err) {
+          console.error(err);
+          this.configured = false;
+          this.client = null;
+          this.configError = 'Could not start Supabase. Check the project URL and anon key in js/config.js.';
+        }
+      },
+
+      schedulePush() {
+        if (!this.configured || !this.user) return;
+        this.dirty = true;
+        this.rememberMeta();
+        this.setStatus('pending');
+        if (!this.ready) return;
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => { this.pushNow(); }, 800);
+      },
+
+      async pushNow() {
+        if (!this.configured || !this.user) return false;
+        if (this.pushPromise) return this.pushPromise;
+        clearTimeout(this.timer);
+        this.pushPromise = this._push().finally(() => { this.pushPromise = null; });
+        return this.pushPromise;
+      },
+
+      async _push() {
+        this.setStatus('syncing');
+        try {
+          const updatedAt = new Date().toISOString();
+          const payload = {
+            user_id: this.user.id,
+            program: STATE.program,
+            drafts: STATE.drafts,
+            history: STATE.history,
+            settings: this.settingsPayload(),
+            active_day: STATE.activeDay,
+            updated_at: updatedAt
+          };
+          const { error } = await this.client.from('user_data').upsert(payload, { onConflict: 'user_id' });
+          if (error) throw error;
+          this.remoteUpdatedAt = updatedAt;
+          this.dirty = false;
+          this.rememberMeta();
+          STORAGE.silent = true;
+          try { STORAGE.saveHistory(); } finally { STORAGE.silent = false; }
+          this.setStatus('synced');
+          return true;
+        } catch (err) {
+          console.error('Cloud save failed:', err);
+          this.dirty = true;
+          this.rememberMeta();
+          this.setStatus(navigator.onLine ? 'error' : 'offline');
+          this.lastError = err;
+          return false;
+        }
+      },
+
+      async pullOrMigrate() {
+        if (!this.user || !this.client) return;
+        if (this.dirty) return this.pushNow();
+        const { data, error } = await this.client.from('user_data').select('*').eq('user_id', this.user.id).maybeSingle();
+        if (error) throw error;
+        if (data) {
+          const remoteMs = Date.parse(data.updated_at || '');
+          const localMs = Date.parse(this.remoteUpdatedAt || '');
+          if (this.remoteUpdatedAt && !Number.isNaN(remoteMs) && !Number.isNaN(localMs) && remoteMs <= localMs + 1500) {
+            this.setStatus('synced');
+            return;
+          }
+          this.applyRemote(data);
+          RENDER.all();
+          this.setStatus('synced');
+          return;
+        }
+        if (this.pendingDisplayName) {
+          STATE.settings.displayName = this.pendingDisplayName;
+          this.pendingDisplayName = '';
+        }
+        const ok = await this.pushNow();
+        if (ok) localStorage.setItem('gymlog_legacy_migrated', this.user.id);
+        else throw this.lastError || new Error('Could not create your cloud save.');
+      },
+
+      applyRemote(row) {
+        if (row.program && typeof row.program === 'object' && Object.keys(row.program).length) {
+          STATE.program = row.program;
+        }
+        STATE.history = Array.isArray(row.history) ? row.history : [];
+        STATE.drafts = row.drafts && typeof row.drafts === 'object' && !Array.isArray(row.drafts) ? row.drafts : {};
+        if (row.settings && typeof row.settings === 'object') {
+          const next = Object.assign({}, row.settings);
+          delete next.scriptUrl;
+          STATE.settings = Object.assign({
+            displayName: 'Gym Log',
+            unit: 'kg',
+            accent: 'cobalt',
+            surfaceMode: 'dark'
+          }, next);
+        }
+        const days = Object.keys(STATE.program);
+        STATE.activeDay = (row.active_day && STATE.program[row.active_day]) ? row.active_day : days[0];
+        STATE.programSelectedDay = STATE.activeDay;
+        STORAGE.ensureAllDraftsExist();
+        this.remoteUpdatedAt = row.updated_at || null;
+        this.dirty = false;
+        STORAGE.persistAll();
+        this.rememberMeta();
+      },
+
+      readLegacy() {
+        const program = localStorage.getItem('gymlog_v2_program');
+        const history = localStorage.getItem('gymlog_v2_history');
+        const drafts = localStorage.getItem('gymlog_v2_drafts');
+        const settings = localStorage.getItem('gymlog_v2_settings');
+        const day = localStorage.getItem('gymlog_v2_active_day');
+        if (!program && !history && !drafts && !settings && !day) return null;
+        try {
+          return {
+            program: program ? JSON.parse(program) : null,
+            history: history ? JSON.parse(history) : [],
+            drafts: drafts ? JSON.parse(drafts) : {},
+            settings: settings ? JSON.parse(settings) : null,
+            activeDay: day || ''
+          };
+        } catch (err) {
+          console.error(err);
+          return null;
+        }
+      },
+
+      applyLegacy(legacy) {
+        if (legacy.program && typeof legacy.program === 'object' && Object.keys(legacy.program).length) {
+          STATE.program = legacy.program;
+        } else {
+          STATE.program = deepClone(DEFAULT_PROGRAM);
+        }
+        STATE.history = Array.isArray(legacy.history) ? legacy.history : [];
+        STATE.drafts = legacy.drafts && typeof legacy.drafts === 'object' ? legacy.drafts : {};
+        if (legacy.settings && typeof legacy.settings === 'object') {
+          STATE.settings = Object.assign({}, STATE.settings, legacy.settings);
+        }
+        const days = Object.keys(STATE.program);
+        STATE.activeDay = legacy.activeDay && STATE.program[legacy.activeDay] ? legacy.activeDay : days[0];
+        STATE.programSelectedDay = STATE.activeDay;
+        STORAGE.ensureAllDraftsExist();
+        STORAGE.persistAll();
+      },
+
+      readMeta() {
+        try {
+          const raw = localStorage.getItem(STORAGE.key('meta'));
+          const meta = raw ? JSON.parse(raw) : null;
+          this.remoteUpdatedAt = meta && meta.updatedAt ? meta.updatedAt : null;
+          this.dirty = !!(meta && meta.dirty);
+        } catch (err) {
+          this.remoteUpdatedAt = null;
+          this.dirty = false;
+        }
+      },
+
+      rememberMeta() {
+        if (!this.user) return;
+        try {
+          localStorage.setItem(STORAGE.key('meta'), JSON.stringify({
+            updatedAt: this.remoteUpdatedAt,
+            dirty: this.dirty
+          }));
+        } catch (err) {}
+      },
+
+      settingsPayload() {
+        const copy = Object.assign({}, STATE.settings);
+        delete copy.scriptUrl;
+        return copy;
+      },
+
+      enterApp() {
+        if (this.entered) return;
+        this.entered = true;
+        return this._enter();
+      },
+
+      async _enter() {
+        this.ready = false;
+        STORAGE.useUser(this.user.id);
+        const hasCache = !!localStorage.getItem(STORAGE.key('program'));
+        if (hasCache) {
+          STORAGE.loadAll();
+          this.readMeta();
+        } else {
+          const legacy = !localStorage.getItem('gymlog_legacy_migrated') ? this.readLegacy() : null;
+          if (legacy) this.applyLegacy(legacy);
+          else STORAGE.loadAll();
+        }
+        let loadError = '';
+        try {
+          await this.pullOrMigrate();
+        } catch (err) {
+          console.error(err);
+          this.setStatus(navigator.onLine ? 'error' : 'offline');
+          const detail = err && err.message ? err.message : '';
+          loadError = /user_data|schema cache|relation/i.test(detail)
+            ? 'Signed in, but the database table is missing. Run supabase/schema.sql, then tap Save now.'
+            : 'Signed in, but the cloud copy could not be loaded. This phone still has your log.';
+        } finally {
+          this.ready = true;
+        }
+        startApp();
+        showApp();
+        if (loadError) showToast(loadError, 'error');
+        if (this.dirty) this.schedulePush();
+      },
+
+      async signOut() {
+        try {
+          if (this.dirty) await this.pushNow();
+        } catch (err) {}
+        const { error } = await this.client.auth.signOut();
+        if (error) showToast(error.message || 'Could not sign out.', 'error');
+      },
+
+      statusText() {
+        if (!this.user) return 'This phone';
+        if (this.status === 'pending' || this.status === 'syncing') return 'Saving…';
+        if (this.status === 'synced') return 'Saved';
+        if (this.status === 'offline') return 'Offline';
+        if (this.status === 'error') return 'Not saved';
+        return 'This phone';
+      },
+
+      setStatus(status) {
+        this.status = status;
+        const label = document.getElementById('cloudStatusLabel');
+        if (label) {
+          label.textContent = this.statusText();
+          label.style.color = (status === 'error' || status === 'offline') ? '#f59e0b' : 'var(--text-muted)';
+        }
+        const dot = document.getElementById('navSyncDot');
+        if (dot) {
+          dot.classList.toggle('hidden', !this.user);
+          dot.style.backgroundColor = status === 'synced' ? '#10b981' : (status === 'error' || status === 'offline') ? '#f59e0b' : '#38bdf8';
+        }
+        const badge = document.getElementById('settingsSyncStatus');
+        if (!badge) return;
+        const signedIn = !!this.user;
+        badge.textContent = !this.configured ? 'This phone' : !signedIn ? 'Signed out' : this.statusText();
+        if (signedIn && status === 'synced') {
+          badge.className = 'text-[10px] font-extrabold px-2.5 py-1 rounded-lg border shrink-0 bg-emerald-500/15 border-emerald-500/40 text-emerald-500';
+          badge.style.color = '';
+          badge.style.borderColor = '';
+          badge.style.backgroundColor = '';
+        } else if (signedIn && (status === 'error' || status === 'offline')) {
+          badge.className = 'text-[10px] font-extrabold px-2.5 py-1 rounded-lg border shrink-0';
+          badge.style.borderColor = 'rgba(245, 158, 11, 0.45)';
+          badge.style.color = '#f59e0b';
+          badge.style.backgroundColor = 'rgba(245, 158, 11, 0.12)';
+        } else {
+          badge.className = 'text-[10px] font-extrabold px-2.5 py-1 rounded-lg border shrink-0';
+          badge.style.borderColor = 'var(--border-main)';
+          badge.style.color = 'var(--text-muted)';
+          badge.style.backgroundColor = 'transparent';
+        }
+      },
+
+      renderSettings() {
+        const steps = document.getElementById('cloudSetupSteps');
+        const panel = document.getElementById('cloudAccountPanel');
+        const sub = document.getElementById('cloudSettingsSubtitle');
+        const emailEl = document.getElementById('cloudAccountEmail');
+        if (!steps || !panel) return;
+        if (!this.configured || !this.user) {
+          steps.classList.remove('is-hidden');
+          panel.classList.add('is-hidden');
+          if (sub) {
+            sub.textContent = this.configError || 'Each friend gets their own login. Workouts stay on this phone until Supabase is connected.';
+          }
+          this.setStatus(this.configured ? 'local' : 'local');
+          return;
+        }
+        steps.classList.add('is-hidden');
+        panel.classList.remove('is-hidden');
+        if (emailEl) emailEl.textContent = this.user.email || 'Signed in';
+        if (sub) sub.textContent = 'Your program, drafts, and history save to your account.';
+        this.setStatus(this.status || 'synced');
+      }
+    };
+
+    /* =========================================================================
+       9. SYNC — CSV/TSV export, JSON backup & restore
+       ========================================================================= */
+    const SYNC = {
+      async postRows() {
+        if (!CLOUD.configured) {
+          return { synced: false, msg: 'Saved on this phone. Connect Supabase when you want this workout on every device.' };
+        }
+        if (!CLOUD.user) {
+          return { synced: false, msg: 'Saved on this phone. Sign in to keep this workout in your account.' };
+        }
+        const ok = await CLOUD.pushNow();
+        if (ok) return { synced: true, msg: 'Saved to your account. Open this same link on any phone and sign in.' };
+        return { synced: false, msg: 'Saved on this phone. It will upload when you are back online.' };
+      },
+
+      downloadCSV() {
+        if (STATE.history.length === 0) {
+          showToast('No workout history to export yet.', 'info');
+          return;
+        }
+        const headers = ['Date', 'Exercise', 'Last Time', 'Same?', 'Wt', 'S1', 'S2', 'S3', 'Type', 'Effort', 'Notes', 'Volume', 'Est. 1RM', 'Month'];
+        const esc = v => {
+          const s = String(v ?? '');
+          return (s.includes(',') || s.includes('"') || s.includes('\n')) ? `"${s.replace(/"/g, '""')}"` : s;
+        };
+        const rows = STATE.history.map(r => [
+          r.date, r.exercise, r.lastTime || '', r.same ? 'TRUE' : 'FALSE',
+          r.wt, r.s1, r.s2, r.s3, r.type, r.effort || '', r.notes || '',
+          r.volume, r.est1rm, r.month
+        ].map(esc).join(','));
+
+        triggerFileDownload([headers.join(','), ...rows].join('\n'), `Gym_Workout_Log_${getTodayISO()}.csv`, 'text/csv;charset=utf-8;');
+        showToast('Downloaded 14-column Workout Log CSV!', 'success');
+      },
+
+      copyTSV() {
+        if (STATE.history.length === 0) {
+          showToast('No workout history to copy yet.', 'info');
+          return;
+        }
+        const lines = STATE.history.map(r => [
+          r.date, r.exercise, r.lastTime || '', r.same ? 'TRUE' : 'FALSE',
+          r.wt, r.s1, r.s2, r.s3, r.type, r.effort || '',
+          (r.notes || '').replace(/\t|\n/g, ' '), r.volume, r.est1rm, r.month
+        ].join('\t'));
+        copyToClipboard(lines.join('\n'), `Copied ${lines.length} rows — paste straight into Google Sheets!`);
+      },
+
+      exportJSON() {
+        const payload = {
+          app: 'Gym Workout Logger',
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          settings: STATE.settings,
+          program: STATE.program,
+          history: STATE.history
+        };
+        triggerFileDownload(JSON.stringify(payload, null, 2), `GymLog_Backup_${getTodayISO()}.json`, 'application/json');
+        showToast('Full JSON backup downloaded!', 'success');
+      },
+
+      importJSON(event) {
+        const file = event.target.files && event.target.files[0];
+        event.target.value = '';
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = JSON.parse(e.target.result);
+            if (!data || typeof data !== 'object' || (!data.program && !data.history)) {
+              showToast('Invalid backup file format.', 'error');
+              return;
+            }
+            showDialog({
+              type: 'info',
+              title: 'Restore Backup?',
+              messageHTML: `Import <strong>${(data.history || []).length}</strong> logged entries, custom program, and theme settings? This replaces current local data.`,
+              actions: [
+                { label: 'Cancel', onClick: () => closeDialog() },
+                {
+                  label: 'Restore',
+                  primary: true,
+                  onClick: () => {
+                    if (data.program && Object.keys(data.program).length > 0) STATE.program = data.program;
+                    if (Array.isArray(data.history)) STATE.history = data.history;
+                    if (data.settings) STATE.settings = Object.assign({}, STATE.settings, data.settings);
+                    const days = Object.keys(STATE.program);
+                    STATE.activeDay = days[0];
+                    STATE.programSelectedDay = days[0];
+                    STATE.drafts = {};
+                    STORAGE.ensureAllDraftsExist();
+                    STORAGE.saveProgram();
+                    STORAGE.saveHistory();
+                    STORAGE.saveSettings();
+                    STORAGE.saveDrafts();
+                    closeDialog();
+                    RENDER.all();
+                    showToast('Backup restored successfully!', 'success');
+                  }
+                }
+              ]
+            });
+          } catch (err) {
+            showToast('Could not read JSON file.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+    };
+
+    function triggerFileDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function copyToClipboard(text, successMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(ok ? successMsg : 'Copy failed — please copy manually.', ok ? 'success' : 'error');
+      } catch (e) {
+        showToast('Copy failed — please copy manually.', 'error');
+      }
+    }
+
+    /* =========================================================================
+       9. USER INTERACTIONS & EVENT HANDLERS
+       ========================================================================= */
+    function switchTab(tab) {
+      STATE.activeTab = tab;
+      document.getElementById('viewLog').classList.toggle('hidden', tab !== 'log');
+      document.getElementById('submitBarContainer').classList.toggle('hidden', tab !== 'log');
+      document.getElementById('viewHistory').classList.toggle('hidden', tab !== 'history');
+      document.getElementById('viewProgram').classList.toggle('hidden', tab !== 'program');
+      document.getElementById('viewSettings').classList.toggle('hidden', tab !== 'settings');
+      RENDER.nav();
+      if (tab === 'history') RENDER.history();
+      if (tab === 'program') RENDER.program();
+      if (tab === 'settings') RENDER.settings();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectDay(day) {
+      if (!STATE.program[day]) return;
+      STATE.activeDay = day;
+      STORAGE.ensureAllDraftsExist();
+      STORAGE.saveDrafts();
+      RENDER.daySelector();
+      RENDER.exerciseCards();
+    }
+
+    function handleNumericInput(idx, field, val) {
+      const entry = STATE.drafts[STATE.activeDay][idx];
+      if (!entry) return;
+      entry[field] = val;
+
+      const prev = CALC.getLastLog(entry.name);
+      if (prev && entry.same) {
+        const matches =
+          CALC.num(entry.wt) === CALC.num(prev.wt) &&
+          CALC.num(entry.s1) === CALC.num(prev.s1) &&
+          CALC.num(entry.s2) === CALC.num(prev.s2) &&
+          CALC.num(entry.s3) === CALC.num(prev.s3);
+        if (!matches) entry.same = false;
+      }
+
+      STORAGE.saveDrafts();
+      RENDER.updateCardMetricsDOM(entry);
+      RENDER.header();
+    }
+
+    function handleNoteInput(idx, val) {
+      const entry = STATE.drafts[STATE.activeDay][idx];
+      if (!entry) return;
+      entry.notes = val;
+      STORAGE.saveDrafts();
+    }
+
+    function stepWeight(idx, delta) {
+      const entry = STATE.drafts[STATE.activeDay][idx];
+      if (!entry) return;
+      const next = Math.max(0, Math.round((CALC.num(entry.wt) + delta) * 100) / 100);
+      entry.wt = String(next);
+      entry.same = false;
+      STORAGE.saveDrafts();
+      const input = document.getElementById(`wt_${entry.uid}`);
+      if (input) input.value = entry.wt;
+      RENDER.updateCardMetricsDOM(entry);
+      RENDER.header();
+    }
+
+    function copyS1ToAll(idx) {
+      const entry = STATE.drafts[STATE.activeDay][idx];
+      if (!entry) return;
+      if (!entry.s1 || CALC.num(entry.s1) <= 0) {
+        showToast('Enter Set 1 reps first, then tap S1→All.', 'info');
+        return;
+      }
+      entry.s2 = entry.s1;
+      entry.s3 = entry.s1;
+      if (entry.showS4) entry.s4 = entry.s1;
+      STORAGE.saveDrafts();
+
+      ['s2', 's3', 's4'].forEach(k => {
+        const el = document.getElementById(`${k}_${entry.uid}`);
+        if (el) el.value = entry[k];
+      });
+      RENDER.updateCardMetricsDOM(entry);
+      RENDER.header();
+    }
+
+    function toggleInclude(idx) {
+      const entry = STATE.drafts[STATE.activeDay][idx];
+      if (!entry) return;
+      entry.included = !entry.included;
+      STORAGE.saveDrafts();
+      RENDER.exerciseCards();
+    }
+
+    function toggleCues(idx) {
+      const entry = STATE.drafts[STATE.activeDay][idx];
+      if (!entry) return;
+      entry.cuesOpen = !entry.cuesOpen;
+      STORAGE.saveDrafts();
+      RENDER.exerciseCards();
+    }
+
+    function toggleSet4(idx) {
+      const entry = STATE.drafts[STATE.activeDay][idx];
+      if (!entry) return;
+      entry.showS4 = !entry.showS4;
+      STORAGE.saveDrafts();
+      RENDER.exerciseCards();
+    }
+
+    function setEffort(idx, chip) {
+      const entry = STATE.drafts[STATE.activeDay][idx];
+      if (!entry) return;
+      entry.effort = entry.effort === chip ? '' : chip;
+      STORAGE.saveDrafts();
+      RENDER.exerciseCards();
+    }
+
+    function applySameAsLastOne(idx) {
+      const entry = STATE.drafts[STATE.activeDay][idx];
+      const prev = entry ? CALC.getLastLog(entry.name) : null;
+      if (!prev) return;
+      entry.wt = String(prev.wt ?? '');
+      entry.s1 = String(prev.s1 ?? '');
+      entry.s2 = String(prev.s2 ?? '');
+      entry.s3 = String(prev.s3 ?? '');
+      entry.same = true;
+      STORAGE.saveDrafts();
+      RENDER.exerciseCards();
+      showToast(`Filled ${entry.name} from last time`, 'success');
+    }
+
+    function applyOverloadBump(idx, inc) {
+      const entry = STATE.drafts[STATE.activeDay][idx];
+      const prev = entry ? CALC.getLastLog(entry.name) : null;
+      if (!prev) return;
+      const bumped = Math.round((CALC.num(prev.wt) + inc) * 100) / 100;
+      entry.wt = String(bumped);
+      entry.s1 = String(prev.s1 ?? '');
+      entry.s2 = String(prev.s2 ?? '');
+      entry.s3 = String(prev.s3 ?? '');
+      entry.same = false;
+      STORAGE.saveDrafts();
+      RENDER.exerciseCards();
+      showToast(`Progressive overload: ${bumped}${STATE.settings.unit} (+${inc})`, 'success');
+    }
+
+    function applySameAsLastAll() {
+      const entries = STATE.drafts[STATE.activeDay] || [];
+      let count = 0;
+      entries.forEach(entry => {
+        if (!entry.included) return;
+        const prev = CALC.getLastLog(entry.name);
+        if (prev) {
+          entry.wt = String(prev.wt ?? '');
+          entry.s1 = String(prev.s1 ?? '');
+          entry.s2 = String(prev.s2 ?? '');
+          entry.s3 = String(prev.s3 ?? '');
+          entry.same = true;
+          count++;
+        }
+      });
+      if (count === 0) {
+        showToast('No prior history for this day yet — submit a session or load demo data!', 'info');
+        return;
+      }
+      STORAGE.saveDrafts();
+      RENDER.exerciseCards();
+      showToast(`Auto-filled ${count} exercise${count === 1 ? '' : 's'} from last time!`, 'success');
+    }
+
+    async function handleSubmitWorkout() {
+      const entries = STATE.drafts[STATE.activeDay] || [];
+      const ready = entries.filter(e => CALC.isFilled(e));
+      if (ready.length === 0) {
+        showToast('Log reps on at least 1 exercise before submitting.', 'info');
+        return;
+      }
+
+      const workoutDate = document.getElementById('workoutDateInput').value || getTodayISO();
+      const monthStr = workoutDate.slice(0, 7);
+      const nowTs = Date.now();
+      let sessionVol = 0;
+      let prCount = 0;
+
+      const newRows = ready.map(entry => {
+        const prev = CALC.getLastLog(entry.name);
+        const wt = CALC.num(entry.wt);
+        const s1 = CALC.num(entry.s1);
+        const s2 = CALC.num(entry.s2);
+        const s3 = CALC.num(entry.s3);
+        const s4 = entry.showS4 ? CALC.num(entry.s4) : 0;
+        const vol = CALC.volume(wt, s1, s2, s3, s4);
+        const est1rm = CALC.est1RM(wt, s1, s2, s3, s4);
+        const isPR = CALC.isPR(entry);
+        const noteText = [entry.notes.trim(), s4 > 0 ? `S4: ${s4} reps` : ''].filter(Boolean).join(' | ');
+
+        sessionVol += vol;
+        if (isPR) prCount++;
+
+        return {
+          id: `row_${nowTs}_${Math.random().toString(36).slice(2, 7)}`,
+          createdAt: nowTs,
+          date: workoutDate,
+          exercise: entry.name,
+          lastTime: prev ? CALC.formatLastTime(prev) : '',
+          same: !!entry.same,
+          wt, s1, s2, s3,
+          type: STATE.activeDay,
+          effort: entry.effort || '',
+          notes: noteText,
+          volume: vol,
+          est1rm,
+          month: monthStr,
+          isPR
+        };
+      });
+
+      STATE.history.push(...newRows);
+      STORAGE.saveHistory();
+
+      const syncRes = await SYNC.postRows(newRows);
+
+      STATE.drafts[STATE.activeDay] = createFreshDraftForDay(STATE.activeDay);
+      STORAGE.saveDrafts();
+      TIMER.reset();
+      RENDER.exerciseCards();
+
+      showDialog({
+        type: 'success',
+        title: `${STATE.activeDay} Logged!`,
+        messageHTML: `
+          <div class="grid grid-cols-3 gap-2 my-3 text-center">
+            <div class="rounded-xl border p-2.5" style="background-color: var(--bg-input); border-color: var(--border-main);">
+              <div class="text-base font-extrabold">${newRows.length}</div>
+              <div class="text-[10px]" style="color: var(--text-muted);">Exercises</div>
+            </div>
+            <div class="rounded-xl border p-2.5" style="background-color: var(--bg-input); border-color: var(--border-main);">
+              <div class="text-base font-extrabold" style="color: var(--accent);">${Math.round(sessionVol).toLocaleString()}</div>
+              <div class="text-[10px]" style="color: var(--text-muted);">Vol (${STATE.settings.unit})</div>
+            </div>
+            <div class="rounded-xl border p-2.5" style="background-color: var(--bg-input); border-color: var(--border-main);">
+              <div class="text-base font-extrabold text-emerald-500">${prCount}</div>
+              <div class="text-[10px]" style="color: var(--text-muted);">PRs Hit</div>
+            </div>
+          </div>
+          <p class="text-[11px]" style="color: var(--text-muted);">${escapeHtml(syncRes.msg)}</p>
+        `,
+        actions: [
+          { label: 'View History', onClick: () => { closeDialog(); switchTab('history'); } },
+          { label: 'Done', primary: true, onClick: () => closeDialog() }
+        ]
+      });
+    }
+
+    /* ----- Quick Add Extra Exercise Modal (Log Tab) ----- */
+    function openQuickAddModal() {
+      document.getElementById('quickAddModal').classList.remove('hidden');
+      switchQuickAddTab('program');
+      const pane = document.getElementById('qaProgramPane');
+      let html = '';
+      Object.entries(STATE.program).forEach(([day, list]) => {
+        html += `<div class="pt-1 text-[10px] font-extrabold uppercase tracking-wider" style="color: var(--text-muted);">${escapeHtml(day)}</div>`;
+        list.forEach((ex, i) => {
+          html += `
+            <button type="button" onclick="addQuickProgramEx('${escapeHtml(day).replace(/'/g, "\\'")}', ${i})" class="w-full min-h-[46px] rounded-xl border px-3 py-2 flex items-center justify-between text-left active:scale-[0.99]" style="background-color: var(--bg-input); border-color: var(--border-main);">
+              <div>
+                <div class="text-xs font-bold">${escapeHtml(ex.name)}</div>
+                <div class="text-[10px]" style="color: var(--text-muted);">${escapeHtml(ex.category)} • ${escapeHtml(ex.target)}</div>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg theme-pill-active">+ Add</span>
+            </button>
+          `;
+        });
+      });
+      pane.innerHTML = html;
+    }
+
+    function closeQuickAddModal() {
+      document.getElementById('quickAddModal').classList.add('hidden');
+    }
+
+    function switchQuickAddTab(tab) {
+      document.getElementById('qaProgramPane').classList.toggle('hidden', tab !== 'program');
+      document.getElementById('qaCustomPane').classList.toggle('hidden', tab !== 'custom');
+      const b1 = document.getElementById('qaTabProgram');
+      const b2 = document.getElementById('qaTabCustom');
+      b1.className = `min-h-[38px] rounded-lg text-xs font-bold ${tab === 'program' ? 'theme-btn-accent' : ''}`;
+      b2.className = `min-h-[38px] rounded-lg text-xs font-bold ${tab === 'custom' ? 'theme-btn-accent' : ''}`;
+    }
+
+    function addQuickProgramEx(sourceDay, idx) {
+      const ex = STATE.program[sourceDay]?.[idx];
+      if (!ex) return;
+      STATE.drafts[STATE.activeDay].push(makeDraftItem(ex, STATE.drafts[STATE.activeDay].length, true));
+      STORAGE.saveDrafts();
+      closeQuickAddModal();
+      RENDER.exerciseCards();
+      showToast(`Added ${ex.name} to today's workout`, 'success');
+    }
+
+    function addQuickCustomExercise() {
+      const name = document.getElementById('qaCustomName').value.trim();
+      if (!name) { showToast('Enter an exercise name.', 'error'); return; }
+      const item = makeDraftItem({
+        name,
+        category: document.getElementById('qaCustomCat').value,
+        target: document.getElementById('qaCustomTarget').value.trim() || '3 × 10-12',
+        muscles: 'Custom Exercise',
+        cues: 'Focus on controlled tempo and full range of motion.'
+      }, STATE.drafts[STATE.activeDay].length, true);
+      STATE.drafts[STATE.activeDay].push(item);
+      document.getElementById('qaCustomName').value = '';
+      STORAGE.saveDrafts();
+      closeQuickAddModal();
+      RENDER.exerciseCards();
+      showToast(`Added ${name}`, 'success');
+    }
+
+    function removeExtraExercise(idx) {
+      STATE.drafts[STATE.activeDay].splice(idx, 1);
+      STORAGE.saveDrafts();
+      RENDER.exerciseCards();
+    }
+
+    /* ----- Program Customizer Actions ----- */
+    function selectProgramDay(day) {
+      STATE.programSelectedDay = day;
+      RENDER.program();
+    }
+
+    function openAddDayModal() {
+      document.getElementById('newDayNameInput').value = '';
+      document.getElementById('addDayModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('newDayNameInput').focus(), 60);
+    }
+
+    function closeAddDayModal() {
+      document.getElementById('addDayModal').classList.add('hidden');
+    }
+
+    function createNewWorkoutDay() {
+      const name = document.getElementById('newDayNameInput').value.trim();
+      if (!name) { showToast('Enter a name for the workout day.', 'error'); return; }
+      if (STATE.program[name]) { showToast('A workout day with that name already exists.', 'error'); return; }
+      STATE.program[name] = [];
+      STATE.drafts[name] = [];
+      STATE.programSelectedDay = name;
+      STORAGE.saveProgram();
+      STORAGE.saveDrafts();
+      closeAddDayModal();
+      RENDER.daySelector();
+      RENDER.program();
+      showToast(`Created "${name}"! Now add exercises to it.`, 'success');
+    }
+
+    function promptDeleteProgramDay() {
+      const day = STATE.programSelectedDay;
+      if (Object.keys(STATE.program).length <= 1) return;
+      showDialog({
+        type: 'danger',
+        title: `Delete "${day}"?`,
+        messageHTML: 'This removes the day from your routine. Your past workout history stays safe.',
+        actions: [
+          { label: 'Cancel', onClick: () => closeDialog() },
+          {
+            label: 'Delete Day',
+            danger: true,
+            onClick: () => {
+              delete STATE.program[day];
+              delete STATE.drafts[day];
+              const remaining = Object.keys(STATE.program);
+              if (STATE.activeDay === day) STATE.activeDay = remaining[0];
+              STATE.programSelectedDay = remaining[0];
+              STORAGE.saveProgram();
+              STORAGE.saveDrafts();
+              closeDialog();
+              RENDER.all();
+              showToast(`Deleted "${day}".`, 'info');
+            }
+          }
+        ]
+      });
+    }
+
+    function openProgramExerciseModal(editIdx) {
+      const modal = document.getElementById('programExerciseModal');
+      const day = STATE.programSelectedDay;
+      document.getElementById('progExEditIndex').value = editIdx === null ? '' : String(editIdx);
+
+      if (editIdx !== null && STATE.program[day][editIdx]) {
+        const ex = STATE.program[day][editIdx];
+        document.getElementById('progExModalTitle').textContent = `Edit Exercise (${day})`;
+        document.getElementById('progExName').value = ex.name;
+        document.getElementById('progExCategory').value = ex.category || 'Accessory';
+        document.getElementById('progExTarget').value = ex.target || '3 × 10-12';
+        document.getElementById('progExMuscles').value = ex.muscles || '';
+        document.getElementById('progExCues').value = ex.cues || '';
+      } else {
+        document.getElementById('progExModalTitle').textContent = `Add Exercise to ${day}`;
+        document.getElementById('progExName').value = '';
+        document.getElementById('progExCategory').value = 'Accessory';
+        document.getElementById('progExTarget').value = '3 × 10-12';
+        document.getElementById('progExMuscles').value = '';
+        document.getElementById('progExCues').value = '';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeProgramExerciseModal() {
+      document.getElementById('programExerciseModal').classList.add('hidden');
+    }
+
+    function saveProgramExercise() {
+      const name = document.getElementById('progExName').value.trim();
+      if (!name) { showToast('Exercise name is required.', 'error'); return; }
+      const day = STATE.programSelectedDay;
+      const editVal = document.getElementById('progExEditIndex').value;
+      const exObj = {
+        name,
+        category: document.getElementById('progExCategory').value,
+        target: document.getElementById('progExTarget').value.trim() || '3 × 10-12',
+        muscles: document.getElementById('progExMuscles').value.trim(),
+        cues: document.getElementById('progExCues').value.trim()
+      };
+
+      if (editVal !== '') {
+        STATE.program[day][parseInt(editVal, 10)] = exObj;
+      } else {
+        STATE.program[day].push(exObj);
+      }
+
+      STORAGE.saveProgram();
+      syncDraftWithProgram(day);
+      closeProgramExerciseModal();
+      RENDER.program();
+      RENDER.daySelector();
+      if (STATE.activeDay === day) RENDER.exerciseCards();
+      showToast(editVal !== '' ? 'Exercise updated!' : `Added ${name} to ${day}`, 'success');
+    }
+
+    function moveProgramExercise(idx, dir) {
+      const day = STATE.programSelectedDay;
+      const list = STATE.program[day];
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      const temp = list[idx];
+      list[idx] = list[target];
+      list[target] = temp;
+      STORAGE.saveProgram();
+      syncDraftWithProgram(day);
+      RENDER.program();
+      if (STATE.activeDay === day) RENDER.exerciseCards();
+    }
+
+    function promptDeleteProgramExercise(idx) {
+      const day = STATE.programSelectedDay;
+      const ex = STATE.program[day][idx];
+      if (!ex) return;
+      showDialog({
+        type: 'danger',
+        title: 'Remove Exercise?',
+        messageHTML: `Remove <strong>${escapeHtml(ex.name)}</strong> from ${escapeHtml(day)}?`,
+        actions: [
+          { label: 'Cancel', onClick: () => closeDialog() },
+          {
+            label: 'Remove',
+            danger: true,
+            onClick: () => {
+              STATE.program[day].splice(idx, 1);
+              STORAGE.saveProgram();
+              syncDraftWithProgram(day);
+              closeDialog();
+              RENDER.program();
+              RENDER.daySelector();
+              if (STATE.activeDay === day) RENDER.exerciseCards();
+              showToast('Exercise removed.', 'info');
+            }
+          }
+        ]
+      });
+    }
+
+    function promptResetDefaultProgram() {
+      showDialog({
+        type: 'info',
+        title: 'Reset to Default Program?',
+        messageHTML: 'This restores the original Push Day, Pull Day, and Leg Day exercises. Your workout history will not be deleted.',
+        actions: [
+          { label: 'Cancel', onClick: () => closeDialog() },
+          {
+            label: 'Reset Program',
+            primary: true,
+            onClick: () => {
+              STATE.program = deepClone(DEFAULT_PROGRAM);
+              STATE.activeDay = 'Push Day';
+              STATE.programSelectedDay = 'Push Day';
+              STATE.drafts = {};
+              STORAGE.ensureAllDraftsExist();
+              STORAGE.saveProgram();
+              STORAGE.saveDrafts();
+              closeDialog();
+              RENDER.all();
+              showToast('Restored default Push / Pull / Leg program!', 'success');
+            }
+          }
+        ]
+      });
+    }
+
+    /* ----- History & Demo Actions ----- */
+    function setHistoryFilter(filter) {
+      STATE.historyFilter = filter;
+      RENDER.history();
+    }
+
+    function promptDeleteSession(date, type) {
+      showDialog({
+        type: 'danger',
+        title: 'Delete Session?',
+        messageHTML: `Remove all entries for <strong>${escapeHtml(type)}</strong> on <strong>${escapeHtml(date)}</strong>?`,
+        actions: [
+          { label: 'Cancel', onClick: () => closeDialog() },
+          {
+            label: 'Delete',
+            danger: true,
+            onClick: () => {
+              STATE.history = STATE.history.filter(r => !(r.date === date && r.type === type));
+              STORAGE.saveHistory();
+              closeDialog();
+              RENDER.history();
+              RENDER.exerciseCards();
+              showToast('Session deleted.', 'info');
+            }
+          }
+        ]
+      });
+    }
+
+    function loadDemoSessions() {
+      const daysAgo = n => {
+        const d = new Date();
+        d.setDate(d.getDate() - n);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      };
+      const makeRow = (date, type, exercise, wt, s1, s2, s3, effort, notes, isPR = false) => ({
+        id: `demo_${date}_${Math.random().toString(36).slice(2, 7)}`,
+        createdAt: Date.now() - 100000,
+        date, exercise, lastTime: '', same: false,
+        wt, s1, s2, s3, type, effort, notes,
+        volume: CALC.volume(wt, s1, s2, s3),
+        est1rm: CALC.est1RM(wt, s1, s2, s3),
+        month: date.slice(0, 7),
+        isPR
+      });
+
+      const dPush = daysAgo(5), dPull = daysAgo(3), dLeg = daysAgo(2);
+      const existingDemoDates = new Set(STATE.history.filter(r => String(r.id).startsWith('demo_')).map(r => r.date));
+
+      const demoRows = [
+        makeRow(dPush, 'Push Day', 'Incline Dumbbell Press', 22.5, 10, 10, 9, 'Moderate', 'Smooth tempo', true),
+        makeRow(dPush, 'Push Day', 'Overhead Shoulder Press', 15, 10, 9, 8, 'Hard', 'Core braced'),
+        makeRow(dPush, 'Push Day', 'Single-Arm Cable Flys', 10, 12, 12, 11, 'Moderate', ''),
+        makeRow(dPush, 'Push Day', 'Lateral Raises', 8, 15, 14, 13, 'Hard', 'Strict reps'),
+        makeRow(dPush, 'Push Day', 'Cable Tricep Pushdowns', 20, 12, 11, 10, 'Moderate', ''),
+        makeRow(dPush, 'Push Day', 'Overhead Cable Tricep Extensions', 17.5, 12, 11, 10, 'Hard', 'Full stretch'),
+        makeRow(dPull, 'Pull Day', 'Pull-Ups or Lat Pulldowns', 55, 10, 9, 8, 'Moderate', 'Controlled', true),
+        makeRow(dPull, 'Pull Day', 'Seated Cable Row', 50, 12, 11, 10, 'Moderate', 'Paused squeeze'),
+        makeRow(dPull, 'Pull Day', 'Single-Arm Dumbbell Row', 22.5, 10, 10, 10, 'Moderate', ''),
+        makeRow(dPull, 'Pull Day', 'Face Pulls', 15, 15, 15, 14, 'Easy', ''),
+        makeRow(dPull, 'Pull Day', 'Incline Seated Dumbbell Curls', 10, 12, 11, 10, 'Hard', ''),
+        makeRow(dPull, 'Pull Day', 'Dumbbell Hammer Curls', 12.5, 12, 11, 10, 'Moderate', ''),
+        makeRow(dLeg, 'Leg Day', 'Leg Press', 100, 12, 12, 10, 'Hard', 'Strong depth', true),
+        makeRow(dLeg, 'Leg Day', 'Leg Curls or Glute Bridges', 40, 12, 11, 10, 'Moderate', ''),
+        makeRow(dLeg, 'Leg Day', 'Seated Leg Extensions', 35, 15, 14, 13, 'Hard', 'Paused at top'),
+        makeRow(dLeg, 'Leg Day', 'Standing Calf Raises', 45, 15, 15, 14, 'Moderate', '2s bottom stretch'),
+        makeRow(dLeg, 'Leg Day', 'Hanging Leg Raises', 0, 12, 12, 10, 'Hard', ''),
+        makeRow(dLeg, 'Leg Day', 'Pallof Press', 12.5, 12, 12, 12, 'Easy', 'Ribs stacked')
+      ].filter(r => !existingDemoDates.has(r.date));
+
+      if (demoRows.length === 0) {
+        showToast('Demo sessions are already loaded!', 'info');
+        return;
+      }
+      STATE.history.push(...demoRows);
+      STORAGE.saveHistory();
+      RENDER.history();
+      RENDER.exerciseCards();
+      showToast('Loaded demo Push, Pull & Leg sessions! Try "Same as Last Time".', 'success');
+    }
+
+    /* ----- Settings Actions ----- */
+    function setAccentColor(key) {
+      if (!THEMES[key]) return;
+      STATE.settings.accent = key;
+      STORAGE.saveSettings();
+      applyThemeToDOM();
+      RENDER.settings();
+      RENDER.nav();
+      showToast(`Theme changed to ${THEMES[key].name}`, 'success');
+    }
+
+    function setSurfaceMode(mode) {
+      STATE.settings.surfaceMode = mode === 'light' ? 'light' : 'dark';
+      STORAGE.saveSettings();
+      applyThemeToDOM();
+      RENDER.settings();
+      RENDER.nav();
+    }
+
+    function saveDisplayName() {
+      const val = document.getElementById('displayNameInput').value.trim() || 'Gym Log';
+      STATE.settings.displayName = val;
+      STORAGE.saveSettings();
+      RENDER.header();
+      showToast(`Header updated to "${val}"`, 'success');
+    }
+
+    function setWeightUnit(unit) {
+      STATE.settings.unit = unit === 'lbs' ? 'lbs' : 'kg';
+      STORAGE.saveSettings();
+      RENDER.all();
+      showToast(`Switched weight unit to ${STATE.settings.unit}`, 'success');
+    }
+
+    function promptClearDraft() {
+      showDialog({
+        type: 'info',
+        title: `Clear ${STATE.activeDay} Draft?`,
+        messageHTML: 'Clears unsaved numbers for today without touching your History.',
+        actions: [
+          { label: 'Cancel', onClick: () => closeDialog() },
+          {
+            label: 'Clear Draft',
+            danger: true,
+            onClick: () => {
+              STATE.drafts[STATE.activeDay] = createFreshDraftForDay(STATE.activeDay);
+              STORAGE.saveDrafts();
+              closeDialog();
+              RENDER.exerciseCards();
+              showToast('Draft cleared.', 'info');
+            }
+          }
+        ]
+      });
+    }
+
+    function promptClearAllHistory() {
+      showDialog({
+        type: 'danger',
+        title: 'Delete All History?',
+        messageHTML: 'Deletes every saved workout from this phone and, if you are signed in, from your account. Export a JSON or CSV backup first if you want a copy.',
+        actions: [
+          { label: 'Cancel', onClick: () => closeDialog() },
+          {
+            label: 'Delete All',
+            danger: true,
+            onClick: () => {
+              STATE.history = [];
+              STORAGE.saveHistory();
+              closeDialog();
+              RENDER.all();
+              showToast('All workout history deleted.', 'info');
+            }
+          }
+        ]
+      });
+    }
+
+    /* ----- Custom Dialog & Toast System (No alert/confirm) ----- */
+    function showDialog({ type = 'info', title, messageHTML, actions = [] }) {
+      const modal = document.getElementById('customDialogModal');
+      const iconWrap = document.getElementById('dialogIconWrap');
+      if (type === 'success') {
+        iconWrap.className = 'w-12 h-12 rounded-2xl mx-auto flex items-center justify-center bg-emerald-500/20 text-emerald-500 border border-emerald-500/35';
+        iconWrap.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>';
+      } else if (type === 'danger') {
+        iconWrap.className = 'w-12 h-12 rounded-2xl mx-auto flex items-center justify-center bg-rose-500/20 text-rose-500 border border-rose-500/35';
+        iconWrap.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>';
+      } else {
+        iconWrap.className = 'w-12 h-12 rounded-2xl mx-auto flex items-center justify-center border theme-pill-active';
+        iconWrap.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>';
+      }
+
+      document.getElementById('dialogTitle').textContent = title;
+      document.getElementById('dialogMessage').innerHTML = messageHTML;
+
+      const actionsEl = document.getElementById('dialogActions');
+      actionsEl.innerHTML = '';
+      actions.forEach(act => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = act.label;
+        btn.onclick = act.onClick;
+        if (act.primary) {
+          btn.className = 'flex-1 min-h-[44px] rounded-xl text-xs font-extrabold theme-btn-accent active:scale-95';
+        } else if (act.danger) {
+          btn.className = 'flex-1 min-h-[44px] rounded-xl text-xs font-extrabold bg-rose-500 text-white active:scale-95';
+        } else {
+          btn.className = 'flex-1 min-h-[44px] rounded-xl text-xs font-bold border active:scale-95';
+          btn.style.backgroundColor = 'var(--bg-input)';
+          btn.style.borderColor = 'var(--border-main)';
+        }
+        actionsEl.appendChild(btn);
+      });
+      modal.classList.remove('hidden');
+    }
+
+    function closeDialog() {
+      document.getElementById('customDialogModal').classList.add('hidden');
+    }
+
+    function showToast(message, variant = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const borderColor = variant === 'success' ? '#10b981' : variant === 'error' ? '#ef4444' : 'var(--accent)';
+      toast.className = 'pointer-events-auto px-4 py-2.5 rounded-2xl border shadow-xl text-xs font-bold text-center backdrop-blur-md transition-all duration-300';
+      toast.style.backgroundColor = 'var(--bg-card)';
+      toast.style.borderColor = borderColor;
+      toast.style.color = 'var(--text-primary)';
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 280);
+      }, 2800);
+    }
+
+    /* =========================================================================
+       10. INIT — Auth gate, then the logger
+       ========================================================================= */
+    var AUTH_MODE = 'signin';
+    var appStarted = false;
+
+    function showApp() {
+      clearTimeout(CLOUD.bootTimer);
+      document.getElementById('authGate').classList.add('is-hidden');
+      document.getElementById('bootScreen').classList.add('is-hidden');
+      document.getElementById('appShell').classList.remove('is-hidden');
+    }
+
+    function showAuth() {
+      clearTimeout(CLOUD.bootTimer);
+      document.getElementById('bootScreen').classList.add('is-hidden');
+      document.getElementById('appShell').classList.add('is-hidden');
+      document.getElementById('authGate').classList.remove('is-hidden');
+      const hasLegacy = !localStorage.getItem('gymlog_legacy_migrated') && !!(
+        localStorage.getItem('gymlog_v2_history') ||
+        localStorage.getItem('gymlog_v2_program') ||
+        localStorage.getItem('gymlog_v2_settings')
+      );
+      document.getElementById('authLegacyNote').classList.toggle('is-hidden', !hasLegacy);
+    }
+
+    function setAuthError(message) {
+      const el = document.getElementById('authError');
+      if (!message) {
+        el.textContent = '';
+        el.classList.add('is-hidden');
+        return;
+      }
+      el.textContent = message;
+      el.classList.remove('is-hidden');
+    }
+
+    function setAuthMode(mode) {
+      AUTH_MODE = mode === 'signup' ? 'signup' : 'signin';
+      document.getElementById('authNameWrap').classList.toggle('is-hidden', AUTH_MODE !== 'signup');
+      document.getElementById('authTitle').textContent = AUTH_MODE === 'signup' ? 'Create your log' : 'Welcome back';
+      document.getElementById('authSubmitBtn').textContent = AUTH_MODE === 'signup' ? 'Create account' : 'Sign in';
+      document.getElementById('authSwitchBtn').textContent = AUTH_MODE === 'signup'
+        ? 'Already have an account? Sign in'
+        : 'New here? Create an account';
+      document.getElementById('authPassword').setAttribute('autocomplete', AUTH_MODE === 'signup' ? 'new-password' : 'current-password');
+      setAuthError('');
+    }
+
+    async function handleAuthSubmit(event) {
+      event.preventDefault();
+      setAuthError('');
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const password = document.getElementById('authPassword').value;
+      const name = document.getElementById('authName').value.trim();
+      if (!email || !email.includes('@')) {
+        setAuthError('Enter the email you want to sign in with.');
+        return;
+      }
+      if (password.length < 6) {
+        setAuthError('Use a password of at least 6 characters.');
+        return;
+      }
+      const btn = document.getElementById('authSubmitBtn');
+      btn.disabled = true;
+      try {
+        if (AUTH_MODE === 'signup') {
+          CLOUD.pendingDisplayName = name;
+          const { data, error } = await CLOUD.client.auth.signUp({ email, password });
+          if (error) throw error;
+          if (!data.session) {
+            setAuthMode('signin');
+            setAuthError('Check your email for a confirmation link, then sign in. To skip that step, turn off Confirm email in your Supabase project.');
+          }
+        } else {
+          const { error } = await CLOUD.client.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+        }
+      } catch (err) {
+        const raw = err && err.message ? err.message : 'Something went wrong.';
+        setAuthError(raw === 'Failed to fetch'
+          ? 'Could not reach Supabase. Check js/config.js and your connection.'
+          : raw);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function cloudSaveNow() {
+      CLOUD.pushNow().then(ok => {
+        showToast(
+          ok ? 'Saved to your account.' : 'Could not reach your account. This phone still has your log.',
+          ok ? 'success' : 'error'
+        );
+      });
+    }
+
+    function promptSignOut() {
+      showDialog({
+        type: 'info',
+        title: 'Sign out?',
+        messageHTML: 'Your workouts stay in your account. This phone will ask you to sign in next time.',
+        actions: [
+          { label: 'Cancel', onClick: () => closeDialog() },
+          {
+            label: 'Sign out',
+            primary: true,
+            onClick: () => {
+              closeDialog();
+              CLOUD.signOut();
+            }
+          }
+        ]
+      });
+    }
+
+    function startApp() {
+      const dateInput = document.getElementById('workoutDateInput');
+      if (!appStarted) {
+        appStarted = true;
+        dateInput.addEventListener('change', e => { STATE.date = e.target.value || getTodayISO(); });
+      }
+      STATE.date = getTodayISO();
+      dateInput.value = STATE.date;
+      RENDER.all();
+    }
+
+    function boot() {
+      CLOUD.init();
+      window.addEventListener('online', () => {
+        if (!CLOUD.user) return;
+        if (CLOUD.dirty) CLOUD.pushNow();
+        else CLOUD.pullOrMigrate().catch(err => console.error(err));
+      });
+      window.addEventListener('offline', () => {
+        if (CLOUD.user) CLOUD.setStatus('offline');
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible' || !CLOUD.user || !CLOUD.ready) return;
+        if (CLOUD.dirty) CLOUD.pushNow();
+        else CLOUD.pullOrMigrate().catch(err => console.error(err));
+      });
+
+      if (!CLOUD.configured || !CLOUD.client) {
+        STORAGE.useUser(null);
+        STORAGE.loadAll();
+        showApp();
+        startApp();
+        CLOUD.setStatus('local');
+        return;
+      }
+
+      CLOUD.bootTimer = setTimeout(() => {
+        const bootEl = document.getElementById('bootScreen');
+        if (bootEl && !bootEl.classList.contains('is-hidden')) {
+          showAuth();
+          setAuthError('Sign-in is taking too long. Check your connection, then refresh.');
+        }
+      }, 12000);
+
+      CLOUD.client.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_OUT') {
+          CLOUD.user = null;
+          CLOUD.entered = false;
+          CLOUD.dirty = false;
+          showAuth();
+          return;
+        }
+        if ((event === 'INITIAL_SESSION' || event === 'SIGNED_IN') && session && session.user) {
+          CLOUD.user = session.user;
+          CLOUD.enterApp();
+          return;
+        }
+        if (event === 'INITIAL_SESSION') showAuth();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        boot();
+      } catch (err) {
+        console.error(err);
+        STORAGE.useUser(null);
+        STORAGE.loadAll();
+        showApp();
+        startApp();
+      }
+    });
+  </script>
+</body>
+</html>
