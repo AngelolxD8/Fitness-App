@@ -709,8 +709,31 @@
     const dayDraft = (state.drafts && state.drafts[day]) || {};
     let filled = 0;
     exercises.forEach((ex) => { if (isDraftExerciseFilled(dayDraft[ex.name])) filled++; });
-    $("headerSubtitle").textContent = day || "No workout day";
+    const trained = trainedDayNamesThisWeek();
+    $("headerSubtitle").textContent = day
+      ? (trained.has(day) ? "Done this week" : "Not logged this week")
+      : "No workout day";
     $("headerFilledBadge").textContent = filled + "/" + exercises.length + " filled";
+  }
+
+  function weekRange() {
+    const now = new Date();
+    const weekday = now.getDay();
+    const mondayOffset = weekday === 0 ? -6 : 1 - weekday;
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() + mondayOffset);
+    const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+    const iso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    return { start: iso(start), end: iso(end) };
+  }
+
+  function trainedDayNamesThisWeek() {
+    const range = weekRange();
+    const names = new Set();
+    state.history.forEach((row) => {
+      const date = String(row.date || "");
+      if (row.day && date >= range.start && date <= range.end) names.add(row.day);
+    });
+    return names;
   }
 
   function renderLogTab() {
@@ -720,9 +743,14 @@
       return;
     }
     if (!state.program[state.activeDay]) state.activeDay = dayKeys[0];
-    $("dayTabs").innerHTML = dayKeys.map((d) =>
-      `<button type="button" class="day-tab ${d === state.activeDay ? "active" : ""}" role="tab" data-select-day="${escapeHtml(d)}">${escapeHtml(d)}</button>`
-    ).join("");
+    const trained = trainedDayNamesThisWeek();
+    const doneCount = dayKeys.filter((d) => trained.has(d)).length;
+    const label = $("weekLabel");
+    if (label) label.textContent = "This week · " + doneCount + " of " + dayKeys.length + " done";
+    $("dayTabs").innerHTML = dayKeys.map((d) => {
+      const done = trained.has(d);
+      return `<button type="button" class="day-tab ${d === state.activeDay ? "active" : ""} ${done ? "done" : ""}" role="tab" data-select-day="${escapeHtml(d)}"><span>${escapeHtml(d)}</span><span class="day-tab-state">${done ? "Done" : "Not yet"}</span></button>`;
+    }).join("");
     renderExerciseCards();
     renderBodyWeight();
     updateHeader();
@@ -805,7 +833,7 @@
     const day = state.activeDay;
     const exercises = state.program[day] || [];
     const dayDraft = state.drafts[day] || {};
-    const dateStr = new Date().toISOString().slice(0, 10);
+    const dateStr = todayISO();
     const monthStr = dateStr.slice(0, 7);
     const newEntries = [];
     exercises.forEach((ex) => {
@@ -832,8 +860,7 @@
     }
     state.history = state.history.concat(newEntries);
     rebuildDrafts({ onlyDay: day, clearExisting: true });
-    renderExerciseCards();
-    updateHeader();
+    renderLogTab();
     const res = await saveToCloud();
     showToast(res.ok ? "Logged " + newEntries.length + " exercise" + (newEntries.length === 1 ? "" : "s") + "." : "Logged on this phone. Cloud save will retry.", "success");
   }

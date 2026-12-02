@@ -236,25 +236,22 @@
 
       <!-- ===== TAB: LOG ===== -->
       <section id="tab-log" class="tab-panel active">
+        <p id="weekLabel" class="week-label">This week</p>
         <div id="dayTabs" class="day-tabs" role="tablist"></div>
 
         <div class="card weigh-card">
-          <div class="card-row-between">
-            <div>
-              <h2 class="card-title">Body weight</h2>
-              <p id="bodyWeightHint" class="muted small">Optional. Saved for today.</p>
-            </div>
-          </div>
+          <label class="weigh-label" for="bodyWeightInput">Body weight <span class="muted">optional</span></label>
           <div class="input-row">
-            <input id="bodyWeightInput" type="number" inputmode="decimal" step="0.1" min="0" placeholder="Today's weight" />
+            <input id="bodyWeightInput" type="number" inputmode="decimal" step="0.1" min="0" placeholder="Today" />
             <button type="button" id="saveBodyWeightBtn" class="btn btn-secondary">Save</button>
           </div>
+          <p id="bodyWeightHint" class="muted small">Your own weight, not the bar.</p>
           <div id="bodyWeightChart"></div>
         </div>
 
         <div class="workout-toolbar">
-          <button type="button" id="sameAsLastAllBtn" class="btn btn-secondary btn-sm">↻ Same as Last Time</button>
-          <button type="button" id="clearDraftBtn" class="btn btn-ghost btn-sm">Clear Draft</button>
+          <button type="button" id="sameAsLastAllBtn" class="btn btn-secondary btn-sm">Same as last time</button>
+          <button type="button" id="clearDraftBtn" class="btn btn-ghost btn-sm">Clear</button>
         </div>
 
         <div id="exerciseList" class="exercise-list"></div>
