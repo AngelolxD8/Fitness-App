@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-mode="dark" data-accent="emerald">
+<html lang="en" data-mode="dark" data-accent="blue">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0f14" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Gym Log</title>
@@ -26,8 +27,8 @@
       <div class="auth-brand">
         <div class="brand-badge">GL</div>
         <div>
-          <h1 class="auth-title">Gym Log</h1>
-          <p class="auth-sub">Fast workout tracking synced to your account</p>
+          <h1 id="authTitle" class="auth-title">Sign in</h1>
+          <p id="authSub" class="auth-sub">Use the email and password from when you created your account.</p>
         </div>
       </div>
 
@@ -40,16 +41,13 @@
 
       <!-- Email Confirmation Notice (shown after Sign Up) -->
       <div id="authConfirmBox" class="confirm-box hidden">
-        <h3>Check your email to confirm</h3>
+        <h3>Check your email</h3>
         <p>We sent a confirmation link to <strong id="authConfirmEmail"></strong>.</p>
         <ol class="confirm-steps">
-          <li>Open the email and tap <strong>Confirm your mail</strong>.</li>
-          <li>Come back to this site and sign in below.</li>
+          <li>Open that email and tap the confirmation link.</li>
+          <li>Come back to this page and sign in with the same email and password.</li>
         </ol>
-        <div class="confirm-note">
-          <strong>Heads up about a 404 page:</strong> The email link sometimes opens a GitHub page saying <em>"There isn't a GitHub Pages site here."</em> Your account is still confirmed — just return here and sign in.
-        </div>
-        <button type="button" id="authBackToSignInBtn" class="btn btn-primary btn-full" style="margin-top:12px;">Back to Sign In</button>
+        <button type="button" id="authBackToSignInBtn" class="btn btn-primary btn-full" style="margin-top:12px;">Go to sign in</button>
       </div>
 
       <!-- Auth Form -->
@@ -64,7 +62,7 @@
         </div>
 
         <div id="authSignUpHint" class="confirm-note hidden">
-          After signing up, check your email, tap <strong>Confirm</strong>, then come back to this site and sign in. If the confirmation link shows a GitHub 404 page, it still worked.
+          After you create the account, open the email and confirm it. Then come back here and sign in.
         </div>
 
         <button type="submit" id="authSubmitBtn" class="btn btn-primary btn-full">Sign In</button>
@@ -108,11 +106,7 @@
         </div>
 
         <button type="button" id="setupStartCustomBtn" class="btn btn-primary btn-lg btn-full">
-          Build My Plan →
-        </button>
-
-        <button type="button" id="setupUseStarterBtn" class="btn btn-secondary btn-full" style="margin-top:10px;">
-          Or start from a ready-made Push / Pull / Legs plan
+          Build my plan
         </button>
       </section>
 
@@ -200,8 +194,7 @@
             <button type="button" id="setupCancelEditBtn" class="btn btn-ghost btn-full hidden" style="margin-top:8px;">Cancel editing this day</button>
           </div>
           <div class="setup-secondary-row">
-            <button type="button" id="setupLoadStarterInlineBtn" class="btn btn-ghost btn-sm">Load Push / Pull / Legs starter</button>
-            <button type="button" id="setupBackToWelcomeBtn" class="btn btn-ghost btn-sm">← Back</button>
+            <button type="button" id="setupBackToWelcomeBtn" class="btn btn-ghost btn-sm">Back</button>
           </div>
         </div>
 
@@ -245,6 +238,20 @@
       <section id="tab-log" class="tab-panel active">
         <div id="dayTabs" class="day-tabs" role="tablist"></div>
 
+        <div class="card weigh-card">
+          <div class="card-row-between">
+            <div>
+              <h2 class="card-title">Body weight</h2>
+              <p id="bodyWeightHint" class="muted small">Optional. Saved for today.</p>
+            </div>
+          </div>
+          <div class="input-row">
+            <input id="bodyWeightInput" type="number" inputmode="decimal" step="0.1" min="0" placeholder="Today's weight" />
+            <button type="button" id="saveBodyWeightBtn" class="btn btn-secondary">Save</button>
+          </div>
+          <div id="bodyWeightChart"></div>
+        </div>
+
         <div class="workout-toolbar">
           <button type="button" id="sameAsLastAllBtn" class="btn btn-secondary btn-sm">↻ Same as Last Time</button>
           <button type="button" id="clearDraftBtn" class="btn btn-ghost btn-sm">Clear Draft</button>
@@ -279,6 +286,7 @@
             <h2 class="card-title">Exercise Progress</h2>
           </div>
           <select id="historyLookupSelect" class="select-input"></select>
+          <div id="historyChart"></div>
           <div id="historyLookupStats" class="lookup-grid"></div>
         </div>
 
@@ -415,9 +423,22 @@
   </div>
 
   <!-- UMD build sets window.supabase. The package root is a module and does not. -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/exercises.js"></script>
-  <script src="js/app.js"></script>
+  <div id="progressSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="progressTitle">
+    <button type="button" id="progressBackdrop" class="sheet-backdrop" aria-label="Close progress"></button>
+    <div class="sheet-card">
+      <div class="card-row-between">
+        <h2 id="progressTitle" class="card-title">Progress</h2>
+        <button type="button" id="progressCloseBtn" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+      <p class="muted small">Tap an exercise name while logging to open this. The line is the weight you used.</p>
+      <div id="progressChart"></div>
+      <div id="progressStats" class="lookup-grid"></div>
+    </div>
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/exercises.js"></script>
+  <script defer src="js/app.js"></script>
 </body>
 </html>

@@ -1,9 +1,4 @@
-/* ==========================================================================
-   Gym Log — Exercise Library & Optional Starter Preset
-   Exposes:
-     window.EXERCISE_LIBRARY  — categorized exercises for Plan Builder & Program editor
-     window.STARTER_PPL_PLAN  — optional secondary Push / Pull / Legs template
-   ========================================================================== */
+/* Gym Log exercise list for the plan builder and program editor. */
 
 window.EXERCISE_LIBRARY = [
   { name: "Incline Dumbbell Press", group: "Chest", category: "Primary", defaultSets: 3, defaultReps: "8-12", muscles: "Upper Chest, Front Delts, Triceps", cues: "Set bench 30-45 deg; lower dumbbells with control; keep shoulder blades retracted." },
@@ -53,30 +48,3 @@ window.EXERCISE_LIBRARY = [
   { name: "Pallof Press", group: "Core", category: "Optional Extra", defaultSets: 3, defaultReps: "10-12 / side", muscles: "Obliques, Deep Core", cues: "Press cable straight out from chest; resist rotation and keep ribs stacked." },
   { name: "Plank", group: "Core", category: "Core", defaultSets: 3, defaultReps: "45-60s", muscles: "Deep Core, Glutes", cues: "Brace abs and glutes; keep hips level without sagging." }
 ];
-
-window.STARTER_PPL_PLAN = {
-  "Push Day": [
-    { name: "Incline Dumbbell Press", category: "Primary", target: "3 × 8-12", muscles: "Upper Chest, Front Delts, Triceps", cues: "Set bench 30-45 deg; lower dumbbells with control; keep shoulder blades retracted." },
-    { name: "Overhead Shoulder Press", category: "Primary", target: "3 × 8-10", muscles: "Front & Side Delts, Triceps", cues: "Brace core and glutes; press weights overhead without excessive lower-back arch." },
-    { name: "Single-Arm Cable Flys", category: "Accessory", target: "3 × 10-12 / side", muscles: "Chest (Pectorals)", cues: "Maintain slight elbow bend; sweep arm across midline and squeeze chest at peak." },
-    { name: "Lateral Raises", category: "Accessory", target: "3 × 12-15", muscles: "Side Delts", cues: "Lead with elbows to shoulder height; control the descent without swinging torso." },
-    { name: "Cable Tricep Pushdowns", category: "Accessory", target: "3 × 10-12", muscles: "Triceps (Lateral & Medial Head)", cues: "Pin elbows to sides; extend fully at bottom and control return to 90 deg." },
-    { name: "Overhead Cable Tricep Extensions", category: "Accessory", target: "3 × 10-12", muscles: "Triceps (Long Head)", cues: "Keep elbows tucked and fixed overhead; full stretch behind head each rep." }
-  ],
-  "Pull Day": [
-    { name: "Pull-Ups or Lat Pulldowns", category: "Primary", target: "3 × 6-10", muscles: "Lats, Upper Back, Biceps", cues: "Full stretch at top; drive elbows down toward hips without swinging." },
-    { name: "Seated Cable Row", category: "Primary", target: "3 × 8-12", muscles: "Mid-Back, Rhomboids, Lats", cues: "Keep chest tall; pull handle to lower ribs and squeeze shoulder blades." },
-    { name: "Single-Arm Dumbbell Row", category: "Accessory", target: "3 × 8-12 / side", muscles: "Lats, Rear Delts, Core", cues: "Brace torso flat; pull dumbbell toward hip pocket with controlled tempo." },
-    { name: "Face Pulls", category: "Accessory", target: "3 × 12-15", muscles: "Rear Delts, Rotator Cuff, Traps", cues: "Pull rope to forehead/eyes with thumbs back; external rotation at peak." },
-    { name: "Incline Seated Dumbbell Curls", category: "Accessory", target: "3 × 10-12", muscles: "Biceps (Long Head)", cues: "Set bench 45-60 deg; keep elbows pinned back for full stretch at bottom." },
-    { name: "Dumbbell Hammer Curls", category: "Optional Extra", target: "3 × 10-12", muscles: "Brachialis, Forearms, Biceps", cues: "Neutral grip (palms facing); control the eccentric without torso sway." }
-  ],
-  "Leg Day": [
-    { name: "Leg Press", category: "Primary", target: "3 × 8-12", muscles: "Quads, Glutes", cues: "Feet shoulder-width; stop before lower back rounds; avoid locking knees." },
-    { name: "Leg Curls or Glute Bridges", category: "Primary", target: "3 × 10-12", muscles: "Hamstrings, Glutes", cues: "Control the negative; keep hips neutral and squeeze at peak contraction." },
-    { name: "Seated Leg Extensions", category: "Accessory", target: "3 × 10-15", muscles: "Quadriceps", cues: "Smooth controlled reps; adjust pad above ankles; pause briefly at top." },
-    { name: "Standing Calf Raises", category: "Accessory", target: "3 × 12-15", muscles: "Gastrocnemius, Soleus", cues: "Full stretch at bottom for 1-2s; drive high onto balls of feet without bounce." },
-    { name: "Hanging Leg Raises", category: "Core", target: "3 × 10-15", muscles: "Lower Abs, Hip Flexors", cues: "Curl pelvis up toward ribs; avoid swinging by controlling the descent." },
-    { name: "Pallof Press", category: "Optional Extra", target: "3 × 10-12 / side", muscles: "Obliques, Deep Core", cues: "Press cable straight out from chest; resist rotation and keep ribs stacked." }
-  ]
-};

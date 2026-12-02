@@ -64,7 +64,7 @@
         displayName: "",
         unit: "kg",
         mode: "dark",
-        accent: "emerald",
+        accent: "blue",
         onboardingComplete: false
       },
       activeDay: ""
@@ -215,7 +215,7 @@
 
   function applyTheme() {
     const mode = state.settings.mode === "light" ? "light" : "dark";
-    const accent = ACCENTS.some((a) => a.id === state.settings.accent) ? state.settings.accent : "emerald";
+    const accent = ACCENTS.some((a) => a.id === state.settings.accent) ? state.settings.accent : "blue";
     document.documentElement.setAttribute("data-mode", mode);
     document.documentElement.setAttribute("data-accent", accent);
     const meta = document.querySelector('meta[name="theme-color"]');
@@ -326,24 +326,9 @@
     applyTheme();
   }
 
-  function isUntouchedStarterProgram(program) {
-    if (!program || typeof program !== "object") return false;
-    const keys = Object.keys(program);
-    const expected = ["Push Day", "Pull Day", "Leg Day"];
-    if (keys.length !== 3 || !expected.every((k) => keys.includes(k))) return false;
-    const starter = window.STARTER_PPL_PLAN || {};
-    return expected.every((day) => {
-      const a = (program[day] || []).map((e) => e.name);
-      const b = (starter[day] || []).map((e) => e.name);
-      return a.length === b.length && a.every((n, idx) => n === b[idx]);
-    });
-  }
-
   function needsSetup() {
-    const dayKeys = Object.keys(state.program || {});
-    if (dayKeys.length === 0) return true;
-    if (!state.settings.onboardingComplete && isUntouchedStarterProgram(state.program)) return true;
-    return false;
+    if (!state.settings.onboardingComplete) return true;
+    return Object.keys(state.program || {}).length === 0;
   }
 
   function showScreen(screenId) {
@@ -356,6 +341,10 @@
   function setAuthMode(mode) {
     authMode = mode;
     const isSignUp = mode === "signup";
+    $("authTitle").textContent = isSignUp ? "Create your account" : "Sign in";
+    $("authSub").textContent = isSignUp
+      ? "Use an email you can open. We'll send a confirmation link."
+      : "Use the email and password from when you created your account.";
     $("authTabSignIn").classList.toggle("active", !isSignUp);
     $("authTabSignIn").setAttribute("aria-selected", String(!isSignUp));
     $("authTabSignUp").classList.toggle("active", isSignUp);
@@ -426,7 +415,7 @@
         if (error) {
           let msg = error.message || "Sign in failed.";
           if (/email not confirmed/i.test(msg)) {
-            msg = "Please confirm your email first. Open the email link and tap Confirm. If that page says 404, your account is still confirmed. Come back here and sign in.";
+            msg = "Open the confirmation email first, then sign in here.";
           }
           setAuthBanner(msg, "error");
           return;
@@ -465,7 +454,7 @@
     SETUP.editingIndex = -1;
     SETUP.selectedGroup = "All";
     SETUP.searchQuery = "";
-    if (preloadCurrentProgram && !isUntouchedStarterProgram(state.program)) {
+    if (preloadCurrentProgram) {
       Object.keys(state.program || {}).forEach((dayName) => {
         SETUP.savedDays.push({
           name: dayName,
@@ -649,21 +638,6 @@
     $("setupScreen").scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function setupLoadStarterPPL() {
-    const starter = window.STARTER_PPL_PLAN || {};
-    SETUP.savedDays = Object.keys(starter).map((dayName) => ({
-      name: dayName,
-      exercises: starter[dayName].map((ex) => ({ ...ex }))
-    }));
-    $("setupWelcome").classList.add("hidden");
-    $("setupBuilder").classList.remove("hidden");
-    resetSetupDayForm();
-    renderSetupSavedDays();
-    setSetupFeedback('Loaded Push, Pull, and Legs. Edit a day, or tap Done — start logging.', "success");
-    showToast("Starter plan loaded", "success");
-    $("setupScreen").scrollTo({ top: 0, behavior: "smooth" });
-  }
-
   async function setupFinish() {
     if (SETUP.savedDays.length === 0) {
       setSetupFeedback("Save at least one workout day before starting.", "error");
@@ -750,6 +724,7 @@
       `<button type="button" class="day-tab ${d === state.activeDay ? "active" : ""}" role="tab" data-select-day="${escapeHtml(d)}">${escapeHtml(d)}</button>`
     ).join("");
     renderExerciseCards();
+    renderBodyWeight();
     updateHeader();
   }
 
@@ -783,7 +758,7 @@
       const effortHtml = EFFORT_LEVELS.map((lvl) =>
         `<button type="button" class="effort-chip ${draft.effort === lvl ? "active" : ""}" data-ex-idx="${idx}" data-effort="${lvl}">${lvl}</button>`
       ).join("");
-      return `<article class="ex-card ${isFilled ? "filled" : ""}" data-card-idx="${idx}"><div class="ex-head"><div><h3 class="ex-name">${escapeHtml(ex.name)}</h3><div class="ex-meta"><span class="target-badge">${escapeHtml(ex.target || "3 × 8-12")}</span>${ex.muscles ? `<span>${escapeHtml(ex.muscles)}</span>` : ""}</div></div><span class="pr-badge ${isPR ? "" : "hidden"}" data-pr-badge="${idx}">PR</span></div>${ex.cues ? `<button type="button" class="cue-toggle" data-toggle-cue="${idx}">Show form cues</button><div class="cue-box hidden" id="cueBox-${idx}">${escapeHtml(ex.cues)}</div>` : ""}<div class="last-time-strip"><span class="muted">${escapeHtml(lastText)}</span><div class="quick-btns">${last ? `<button type="button" class="quick-btn" data-same-last="${idx}">Same</button><button type="button" class="quick-btn" data-bump-wt="${idx}">+${bump}${unit}</button>` : ""}<button type="button" class="quick-btn" data-copy-s1="${idx}">S1 to all</button></div></div><div class="sets-grid"><div class="set-cell"><label>Wt (${unit})</label><input type="number" inputmode="decimal" step="any" min="0" placeholder="0" value="${escapeHtml(draft.wt)}" data-ex-idx="${idx}" class="wt-input" /></div>${setInputsHtml}</div><div class="metrics-row" data-metrics="${idx}"><span>Vol: <strong>${metrics.volume.toLocaleString()} ${unit}</strong></span><span>Est. 1RM: <strong>${metrics.est1rm ? metrics.est1rm + " " + unit : "—"}</strong></span></div><div class="effort-row">${effortHtml}</div><input type="text" class="notes-input" placeholder="Notes (optional)" value="${escapeHtml(draft.notes || "")}" data-ex-idx="${idx}" /></article>`;
+      return `<article class="ex-card ${isFilled ? "filled" : ""}" data-card-idx="${idx}"><div class="ex-head"><div><button type="button" class="ex-name-btn" data-open-progress="${escapeHtml(ex.name)}">${escapeHtml(ex.name)}</button><div class="ex-meta"><span class="target-badge">${escapeHtml(ex.target || "3 × 8-12")}</span>${ex.muscles ? `<span>${escapeHtml(ex.muscles)}</span>` : ""}</div></div><span class="pr-badge ${isPR ? "" : "hidden"}" data-pr-badge="${idx}">PR</span></div>${ex.cues ? `<button type="button" class="cue-toggle" data-toggle-cue="${idx}">Show form cues</button><div class="cue-box hidden" id="cueBox-${idx}">${escapeHtml(ex.cues)}</div>` : ""}<div class="last-time-strip"><span class="muted">${escapeHtml(lastText)}</span><div class="quick-btns">${last ? `<button type="button" class="quick-btn" data-same-last="${idx}">Same</button><button type="button" class="quick-btn" data-bump-wt="${idx}">+${bump}${unit}</button>` : ""}<button type="button" class="quick-btn" data-copy-s1="${idx}">S1 to all</button></div></div><div class="sets-grid"><div class="set-cell"><label>Wt (${unit})</label><input type="number" inputmode="decimal" step="any" min="0" placeholder="0" value="${escapeHtml(draft.wt)}" data-ex-idx="${idx}" class="wt-input" /></div>${setInputsHtml}</div><div class="metrics-row" data-metrics="${idx}"><span>Vol: <strong>${metrics.volume.toLocaleString()} ${unit}</strong></span><span>Est. 1RM: <strong>${metrics.est1rm ? metrics.est1rm + " " + unit : "—"}</strong></span></div><div class="effort-row">${effortHtml}</div><input type="text" class="notes-input" placeholder="Notes (optional)" value="${escapeHtml(draft.notes || "")}" data-ex-idx="${idx}" /></article>`;
     }).join("");
   }
 
@@ -930,6 +905,11 @@
       <div class="lookup-cell"><span>All-Time PR</span><strong>${pr.bestWt ? pr.bestWt + unit : "—"}</strong></div>
       <div class="lookup-cell" style="grid-column: span 2;"><span>Best Est. 1RM</span><strong>${pr.best1RM ? pr.best1RM + unit : "—"}</strong></div>
     `;
+    const chartHost = $("historyChart");
+    if (chartHost) {
+      const points = rows.filter((r) => (parseFloat(r.wt) || 0) > 0).map((r) => ({ label: String(r.date || "").slice(5), y: Number(r.wt) || 0 }));
+      chartHost.innerHTML = buildChart(points, exName);
+    }
   }
 
   function exportHistoryCsv() {
@@ -1077,7 +1057,103 @@
     $("timerIdle").classList.remove("hidden");
   }
 
+  function buildChart(points) {
+    const usable = (points || []).filter((p) => !isNaN(p.y));
+    if (usable.length < 2) return `<p class="muted small chart-empty">Log this at least twice to see the line.</p>`;
+    const w = 320;
+    const h = 150;
+    const padL = 36;
+    const padR = 10;
+    const padT = 14;
+    const padB = 24;
+    const min = Math.min(...usable.map((p) => p.y));
+    const max = Math.max(...usable.map((p) => p.y));
+    const span = (max - min) || 1;
+    const coords = usable.map((p, i) => {
+      const x = padL + (usable.length === 1 ? 0 : i / (usable.length - 1)) * (w - padL - padR);
+      const y = padT + (1 - (p.y - min) / span) * (h - padT - padB);
+      return { x, y, label: p.label, value: p.y };
+    });
+    const d = coords.map((c, i) => (i ? "L" : "M") + c.x.toFixed(1) + " " + c.y.toFixed(1)).join(" ");
+    const dots = coords.map((c) => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="var(--accent)"><title>${escapeHtml(c.label)}: ${c.value}</title></circle>`).join("");
+    const first = coords[0];
+    const last = coords[coords.length - 1];
+    return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Weight over time"><line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h - padB}" stroke="var(--border)" /><line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="var(--border)" /><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />${dots}<text x="${first.x}" y="${h - 6}" fill="var(--text-muted)" font-size="10">${escapeHtml(first.label)}</text><text x="${last.x}" y="${h - 6}" text-anchor="end" fill="var(--text-muted)" font-size="10">${escapeHtml(last.label)}</text><text x="2" y="${padT + 8}" fill="var(--text-muted)" font-size="10">${max}</text><text x="2" y="${h - padB}" fill="var(--text-muted)" font-size="10">${min}</text></svg>`;
+  }
+
+  function todayISO() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function weighIns() {
+    return Array.isArray(state.settings.weighIns) ? state.settings.weighIns : [];
+  }
+
+  function renderBodyWeight() {
+    const input = $("bodyWeightInput");
+    const hint = $("bodyWeightHint");
+    const chart = $("bodyWeightChart");
+    if (!input || !hint || !chart) return;
+    const unit = state.settings.unit || "kg";
+    const rows = weighIns().slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    const today = rows.find((r) => r.date === todayISO());
+    if (document.activeElement !== input) input.value = today ? String(today.weight) : "";
+    const last = rows[rows.length - 1];
+    hint.textContent = last ? "Last saved: " + last.weight + " " + unit + " on " + last.date : "Optional. This is your body weight, not the bar.";
+    chart.innerHTML = buildChart(rows.map((r) => ({ label: String(r.date).slice(5), y: Number(r.weight) })));
+  }
+
+  function saveBodyWeight() {
+    const raw = $("bodyWeightInput").value.trim();
+    const weight = parseFloat(raw);
+    if (!raw || isNaN(weight) || weight <= 0) {
+      showToast("Enter your body weight first", "error");
+      return;
+    }
+    const date = todayISO();
+    const rows = weighIns().filter((r) => r.date !== date);
+    rows.push({ date, weight: Math.round(weight * 10) / 10 });
+    rows.sort((a, b) => a.date.localeCompare(b.date));
+    state.settings.weighIns = rows;
+    renderBodyWeight();
+    scheduleCloudSave(300);
+    showToast("Body weight saved", "success");
+  }
+
+  function openProgress(name) {
+    const unit = state.settings.unit || "kg";
+    const rows = state.history.filter((h) => h.exercise === name && (parseFloat(h.wt) || 0) > 0);
+    $("progressTitle").textContent = name;
+    $("progressChart").innerHTML = buildChart(rows.map((r) => ({ label: String(r.date || "").slice(5), y: Number(r.wt) || 0 })));
+    const pr = getBestPRForExercise(name);
+    const latest = rows[rows.length - 1];
+    const first = rows[0];
+    let change = "—";
+    if (latest && first && rows.length > 1) {
+      const diff = Math.round((Number(latest.wt) - Number(first.wt)) * 10) / 10;
+      change = (diff > 0 ? "+" : "") + diff + " " + unit;
+    }
+    $("progressStats").innerHTML = `
+      <div class="lookup-cell"><span>Sessions</span><strong>${rows.length}</strong></div>
+      <div class="lookup-cell"><span>Latest</span><strong>${latest ? latest.wt + " " + unit : "—"}</strong></div>
+      <div class="lookup-cell"><span>Best weight</span><strong>${pr.bestWt ? pr.bestWt + " " + unit : "—"}</strong></div>
+      <div class="lookup-cell"><span>Since first log</span><strong>${change}</strong></div>
+    `;
+    $("progressSheet").classList.remove("hidden");
+  }
+
+  function closeProgress() {
+    $("progressSheet").classList.add("hidden");
+  }
+
   function bindEvents() {
+    $("saveBodyWeightBtn").addEventListener("click", saveBodyWeight);
+    $("bodyWeightInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); saveBodyWeight(); }
+    });
+    $("progressCloseBtn").addEventListener("click", closeProgress);
+    $("progressBackdrop").addEventListener("click", closeProgress);
     $("authTabSignIn").addEventListener("click", () => setAuthMode("signin"));
     $("authTabSignUp").addEventListener("click", () => setAuthMode("signup"));
     $("authBackToSignInBtn").addEventListener("click", () => setAuthMode("signin"));
@@ -1099,8 +1175,6 @@
       $("setupScreen").scrollTo({ top: 0, behavior: "smooth" });
       $("setupDayName").focus();
     });
-    $("setupUseStarterBtn").addEventListener("click", setupLoadStarterPPL);
-    $("setupLoadStarterInlineBtn").addEventListener("click", setupLoadStarterPPL);
     $("setupBackToWelcomeBtn").addEventListener("click", () => {
       $("setupBuilder").classList.add("hidden");
       $("setupWelcome").classList.remove("hidden");
@@ -1270,6 +1344,11 @@
       showToast("Draft cleared");
     });
     $("exerciseList").addEventListener("click", (e) => {
+      const progressBtn = e.target.closest("[data-open-progress]");
+      if (progressBtn) {
+        openProgress(progressBtn.dataset.openProgress);
+        return;
+      }
       const cueBtn = e.target.closest("[data-toggle-cue]");
       if (cueBtn) {
         const box = $("cueBox-" + cueBtn.dataset.toggleCue);
