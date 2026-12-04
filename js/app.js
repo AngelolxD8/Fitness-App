@@ -467,6 +467,7 @@
     resetSetupDayForm();
     setSetupFeedback("", "");
     $("setupWelcome").classList.toggle("hidden", skipWelcome);
+    $("setupPlans").classList.add("hidden");
     $("setupBuilder").classList.toggle("hidden", !skipWelcome);
     renderSetupCategories();
     renderSetupLibrary();
@@ -589,6 +590,51 @@
         </div>
       </div>
     `).join("");
+  }
+
+  function exerciseFromPlan(name, sets, reps) {
+    const found = (window.EXERCISE_LIBRARY || []).find((item) => item.name === name);
+    return {
+      name,
+      category: found ? found.category : "Primary",
+      target: sets + " × " + reps,
+      muscles: found ? found.muscles : "",
+      cues: found ? found.cues : ""
+    };
+  }
+
+  function renderReadyPlans() {
+    const plans = window.READY_PLANS || [];
+    $("setupPlanList").innerHTML = plans.map((plan) => {
+      const count = plan.days.reduce((sum, day) => sum + day[1].length, 0);
+      return `<button type="button" class="plan-card" data-plan-id="${escapeHtml(plan.id)}"><div class="plan-card-top"><h3>${escapeHtml(plan.name)}</h3><span class="plan-time">${escapeHtml(plan.minutes)}</span></div><p>${escapeHtml(plan.blurb)} ${count} exercises.</p></button>`;
+    }).join("");
+  }
+
+  function showReadyPlans() {
+    renderReadyPlans();
+    $("setupWelcome").classList.add("hidden");
+    $("setupBuilder").classList.add("hidden");
+    $("setupPlans").classList.remove("hidden");
+    $("setupDoneBar").classList.add("hidden");
+    $("setupScreen").scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function applyReadyPlan(id) {
+    const plan = (window.READY_PLANS || []).find((item) => item.id === id);
+    if (!plan) return;
+    SETUP.savedDays = plan.days.map(([dayName, list]) => ({
+      name: dayName,
+      exercises: list.map(([name, sets, reps]) => exerciseFromPlan(name, sets, reps))
+    }));
+    $("setupPlans").classList.add("hidden");
+    $("setupWelcome").classList.add("hidden");
+    $("setupBuilder").classList.remove("hidden");
+    resetSetupDayForm();
+    renderSetupSavedDays();
+    setSetupFeedback(plan.name + " is loaded. Change anything, or tap Done — start logging.", "success");
+    showToast(plan.name + " added", "success");
+    $("setupScreen").scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function setupSaveDay() {
@@ -1197,13 +1243,25 @@
       const nameVal = $("setupDisplayName").value.trim();
       if (nameVal) state.settings.displayName = nameVal;
       $("setupWelcome").classList.add("hidden");
+      $("setupPlans").classList.add("hidden");
       $("setupBuilder").classList.remove("hidden");
       renderSetupSavedDays();
       $("setupScreen").scrollTo({ top: 0, behavior: "smooth" });
       $("setupDayName").focus();
     });
+    $("setupBrowsePlansBtn").addEventListener("click", showReadyPlans);
+    $("setupBrowsePlansInlineBtn").addEventListener("click", showReadyPlans);
+    $("setupPlansBackBtn").addEventListener("click", () => {
+      $("setupPlans").classList.add("hidden");
+      $("setupWelcome").classList.remove("hidden");
+    });
+    $("setupPlanList").addEventListener("click", (e) => {
+      const card = e.target.closest("[data-plan-id]");
+      if (card) applyReadyPlan(card.dataset.planId);
+    });
     $("setupBackToWelcomeBtn").addEventListener("click", () => {
       $("setupBuilder").classList.add("hidden");
+      $("setupPlans").classList.add("hidden");
       $("setupWelcome").classList.remove("hidden");
       $("setupDoneBar").classList.add("hidden");
     });

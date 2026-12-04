@@ -736,7 +736,32 @@ input.input-error {
 }
 .day-tab.active .day-tab-state { color: var(--accent-text); opacity: 0.8; }
 
-.weigh-card { padding: 12px 14px; }
+.plan-list { display: flex; flex-direction: column; gap: 10px; }
+.plan-card {
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  color: var(--text);
+  cursor: pointer;
+}
+.plan-card:hover { border-color: var(--accent); }
+.plan-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: baseline;
+}
+.plan-card h3 { margin: 0; font-size: 1.02rem; }
+.plan-time {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.plan-card p { margin: 6px 0 0; color: var(--text-muted); font-size: 0.86rem; }
 .weigh-label {
   display: block;
   font-size: 0.85rem;

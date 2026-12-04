@@ -106,8 +106,21 @@
         </div>
 
         <button type="button" id="setupStartCustomBtn" class="btn btn-primary btn-lg btn-full">
-          Build my plan
+          Build my own days
         </button>
+        <button type="button" id="setupBrowsePlansBtn" class="btn btn-secondary btn-full" style="margin-top:10px;">
+          Browse ready-made plans
+        </button>
+      </section>
+
+      <section id="setupPlans" class="setup-plans hidden">
+        <button type="button" id="setupPlansBackBtn" class="btn btn-ghost btn-sm">Back</button>
+        <div class="welcome-hero" style="margin-top:8px;">
+          <div class="welcome-eyebrow">Ready-made</div>
+          <h2>Pick a plan</h2>
+          <p class="muted">These follow the usual gym order: a heavy compound first, then smaller muscles, mostly 6–12 reps. You can change anything after you choose one.</p>
+        </div>
+        <div id="setupPlanList" class="plan-list"></div>
       </section>
 
       <!-- Steps 1–4: Step-by-Step Day Builder -->
@@ -194,6 +207,7 @@
             <button type="button" id="setupCancelEditBtn" class="btn btn-ghost btn-full hidden" style="margin-top:8px;">Cancel editing this day</button>
           </div>
           <div class="setup-secondary-row">
+            <button type="button" id="setupBrowsePlansInlineBtn" class="btn btn-ghost btn-sm">Ready-made plans</button>
             <button type="button" id="setupBackToWelcomeBtn" class="btn btn-ghost btn-sm">Back</button>
           </div>
         </div>
